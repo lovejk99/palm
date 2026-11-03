@@ -1,0 +1,6 @@
+results/
+.mplconfig/
+.cache/
+__pycache__/
+!reference/*.csv
+!reference/methods.txt

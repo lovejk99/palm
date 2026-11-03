@@ -1,0 +1,58 @@
+Step 1.4 independent reference data
+
+Source: Hirschhorn, Tonks, Aitkaliyeva and Adkins, Journal of Nuclear Materials
+529 (2020) 151929, DOI 10.1016/j.jnucmat.2019.151929.
+Local original: palm/doc/paper_Hirschhorn_2020.
+
+table1.csv was transcribed directly from Table 1, PDF page 6, and checked
+against the rendered page. The experiment and paper-simulation columns are
+separate. Tolerances are those already specified in Plan.md: 10 um for phase
+position, 15% for peak flux and 25% for each effective diffusivity. No reference
+value comes from a PALM simulation. These are the data to which Hirschhorn
+fitted the published mobilities; passing reproduces that fitted case, rather
+than providing validation on a new experiment.
+
+The thermodynamic check uses the approximately 2-4 at.% miscibility gap stated
+in section 4, PDF pages 4-5, with the Plan's absolute endpoint tolerance 0.005.
+It is not an exact digitized phase-boundary measurement.
+
+Fig. 7, PDF page 9, provides an additional mobility-substitution check.
+digitize.py extracts its original 891 x 1801 JPEG from pdftocairo's SVG without
+resampling it. No simulation result enters the extraction. The first panel's
+tick centers are measured at x pixels 196.5, 344.5, 493.5, 642.5, 792.0 for
+positions 100, 200, 300, 400, 500 um; y pixels 34.0, 138.5, 241.5, 346.0, 449.0
+for Zr fractions 0.20, 0.15, 0.10, 0.05, 0.0. Independent linear axis fits map
+pixels to physical quantities. RGB separation selects red (current work) and
+blue (DICTRA gamma) pixels; each column uses their median y pixel. An isolated
+false-color spike more than four pixels outside both adjacent columns is
+rejected; its coordinates are retained in fig7_pixel_rejections.csv. This removes
+one JPEG artifact in the blue curve near x=262 um and leaves all three validation
+crossings unchanged. Steep monotone interface segments are retained. The overlay
+was visually checked against the embedded figure.
+
+Reading uncertainty is estimated as 2 um horizontally and 0.001 atom fraction
+vertically; it is not an experimental uncertainty. The three selected DICTRA
+crossings at c_Zr=0.08, 0.12, 0.16 have tolerance 10 um, chosen as a conservative
+curve-reproduction check before comparison with the PALM output. No horizontal
+shift, smoothing fit or mobility calibration is applied. Regenerate using:
+conda run --no-capture-output -n moose python -B digitize.py
+
+The final composition profile is analyzed with Eqs. 17-21. Finite terminal
+values replace infinite limits because the end concentrations remain unchanged.
+Effective diffusivity integrals end at interpolated phi=0.01/0.99 crossings,
+excluding the diffuse interface exactly as described in the paper. All fluxes
+here are J/rho, with units m/s before conversion to the table's 1e-6 um/s.
+
+KKS diagnostics reassemble the constraints using the same two-point Gaussian
+quadrature and linear finite elements as MOOSE. Residuals are divided by nodal
+integration weights; potential residuals are additionally divided by RT/Vm.
+Tolerance is 1e-8. Pointwise nonlinear identities need not hold exactly between
+or at nodes for this weak formulation, and their nodal discrepancies are also
+reported. No projection or clipping conceals them. Plan.md permits small phase
+overshoot: this step uses 1e-6 as its explicit allowance and records the actual
+maximum at every accepted time step. The separate concentration bounds remain
+strictly 0<c<1. The pure-U starting concentration is approximated by 1e-8 for
+the ideal-solution logarithm, without changing the published energy expressions.
+
+All generated artifacts, including source renderings and digitizations, stay
+inside step1_4_beta_gamma_couple/.

@@ -1,0 +1,5 @@
+quantity,unit,experiment,paper_simulation,absolute_tolerance
+phase_plane,um,263,260,10
+peak_flux,1e-6_um_per_s,40,41,6
+D_beta_effective,1e-15_m2_per_s,60,67,15
+D_gamma_effective,1e-15_m2_per_s,30,33,7.5

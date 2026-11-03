@@ -1,0 +1,5 @@
+__pycache__/
+.jitcache/
+results/
+# The figure readings are an input to run.py, not disposable run output.
+!reference/li_fig2_1100K.csv
