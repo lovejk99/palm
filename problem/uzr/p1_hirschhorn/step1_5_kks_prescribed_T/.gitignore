@@ -1,0 +1,10 @@
+__pycache__/
+.jitcache/
+.mplconfig/
+.cache/
+results/
+# Preserve the source data needed to reproduce this case despite global ignores.
+!reference/*.csv
+!reference/*.json
+!reference/hirschhorn_fig3.png
+!reference/digitization_overlay.png

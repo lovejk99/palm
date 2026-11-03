@@ -16,21 +16,21 @@
 - Hirschhorn 2019 has no isothermal result. Li 2010, the source of its γ mobilities, and Hirschhorn 2020, an isothermal β/γ diffusion couple solved with the same model by the same group, supply the single-phase and two-phase diffusion checks that come before the temperature gradient. Quaini 2018, Kim 2014 and Galloway 2015 supply inputs that Hirschhorn 2019 cites but does not print.
 - Jung 2025 is Hirschhorn 2019 with one block replaced: the uniform, burnup-dependent conductivity factor becomes a porosity- and sodium-dependent conductivity. Part 2 starts from the end state of Part 1 and changes only that block and Jung's setup.
 - Wen 2022 adds one physical process, the irradiation-enhancement factor $\xi$ of the chemical mobility. Its own setup is under-specified (no γ mobility prefactor, no $L_0$, a 1.5-day run with explicit finite differences), so a literal reproduction would mostly test Wen's unreported choices. Part 3 asks Wen's actual question on the common model: can $\xi$ replace Hirschhorn's fitted, roughly tenfold mobility enhancement over the real irradiation time?
-- Mohanty 2011 is not reproduced as a part. Its printed mobilities make its own Figs. 6–7 evolve 24–38 times too fast; this was established with the archived `step1_1_kernel_swap` case, whose steady state matches an independent ODE solution. Its γ thermal-mobility form, Eq. (3), is still used: it is the form Hirschhorn 2019 needs to reproduce its own Fig. 7b (§3.3).
+- Mohanty 2011 is not reproduced as a part. Its printed mobilities make its own Figs. 6–7 evolve 24–38 times too fast; this was established with the archived `step1_1_kernel_swap` case, whose steady state matches an independent ODE solution. Its γ thermal-mobility form, Eq. (3), is retained as the thermal-preview choice in Step 1.2. Its suitability for Hirschhorn's Fig. 7b remains to be tested in Step 1.8 (§3.3).
 
-Each part starts from the end state of the previous part, so the final model contains every process of the three papers.
+Each part reuses the preceding part's model components and applies its own stated initial conditions. This is a progression of models, not a restart from the final irradiated composition of the previous part.
 
 ### 1.2 Roadmap
 
-Each row is one small, runnable step that adds one physical process (rule 1 of §1.3).
+Each row is a runnable step with an explicit purpose. Steps 1.1–1.5 are implemented; later rows remain planned work. The audit status and reasons for revisions are recorded in §1.5.
 
 | Step | Physics added (or change made)                                                                    | Key data used for validation                       | Fitted                             |
 | ---- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ---------------------------------- |
-| 1.1  | Thermodynamics: Hirschhorn's simplified energies and Quaini's full energies (no PDE)              | Hirschhorn 2019 Fig. 2; Hirschhorn 2020 tie-line   | —                                  |
-| 1.2  | γ kinetics: Li atomic mobilities, γ heat of transport (no PDE)                                    | Li Figs. 2–3; Hirschhorn 2019 Fig. 7               | —                                  |
+| 1.1  | Prepare simplified and original phase free-energy materials (no PDE)                             | PURE5 source coefficients, energies and derivatives | —                                  |
+| 1.2  | Prepare γ tracer diffusivities and chemical mobility; thermal expression retained for later use | Li Table 2, two Fig. 2 assessed-curve values         | —                                  |
 | 1.3  | Single-phase γ interdiffusion (isothermal couple)                                                 | Li Fig. 5b (Muller data)                           | —                                  |
 | 1.4  | Two-phase β/γ KKS diffusion with a moving interface (isothermal couple)                           | Hirschhorn 2020 Table 1, Fig. 2                    | —                                  |
-| 1.5  | Three-phase KKS model in a prescribed radial temperature field                                    | Hirschhorn 2019 Fig. 3, phases                     | —                                  |
+| 1.5  | Simplified α/β–γ KKS with one order parameter and prescribed radial temperature                    | Fig. 3 phase comparisons; reduced-model checks      | No kinetic fit; temperature pixels smoothed |
 | 1.6  | + thermotransport in α, β, γ                                                                      | Hirschhorn 2019 Fig. 3, Zr                         | —                                  |
 | 1.7  | + heat conduction: Kim conductivity, burnup factor $k_c$, composition-dependent power             | Hirschhorn 2019 Fig. 3; Fig. 6 center temperatures | —                                  |
 | 1.8  | + Hirschhorn's four optimized modifiers (DP-81)                                                   | Hirschhorn 2019 Figs. 4, 6, 7; DP-81 PIE           | $t_{\mathrm{end}}$, only if needed |
@@ -45,8 +45,8 @@ Each row is one small, runnable step that adds one physical process (rule 1 of �
 
 ### 1.3 Rules for every step
 
-1. One change per step. Each step adds one physical process. Steps 1.3–1.5 and 2.1 also switch to the setup of the experiment they reproduce, and Steps 1.9, 2.5 and 3.2 change only the pin. From Step 1.5 on, consecutive inputs within a part differ only by the block that implements the new process.
-2. Validation by key data. Each step is judged against one to four numbers or features read from one figure or table, each with a stated tolerance, plus at most two sanity checks (a limiting case or a conservation check). Mesh and time-step convergence is checked once per part, in its closing step.
+1. State each change explicitly. Steps 1.1–1.2 prepare materials; Steps 1.3–1.5 change geometry, thermodynamics or setup as documented below. Step 1.5 uses two KKS energies, one order parameter and a temperature-dependent α/β subdivision. Steps 1.6–1.8 add thermal migration, heat conduction and published modifiers, respectively. Necessary changes to coupling, initialization and numerical controls must be recorded alongside the new physics.
+2. Separate numerical verification from paper comparison. Retain stated tolerances for the published targets and report failures. Check run duration, conservation, bounds and assembled KKS constraints as applicable. Material checks cover source values and relevant temperature branches; full diagram reconstruction is not required. Targeted mesh/time-step refinements may diagnose a discrepancy before the closing convergence study. Passing implementation checks does not turn a failed paper comparison into a pass.
 3. Printed equations come first. A printed equation is replaced only when it contradicts the paper's own figures or is mathematically impossible. Each replacement is one row in the part's "Paper issues and decisions" table, with the evidence.
 4. One frozen fit per part. Part 1 uses Hirschhorn's published modifiers and needs no fit; its slot is reserved for the simulated time $t_{\mathrm{end}}$, which Hirschhorn does not state, and is used only if Step 1.8 misses its key data. Part 2 fits Jung's unreported $t_{\mathrm{end}}$ once in Step 2.2. Part 3 has no fit, because its purpose is to test whether $\xi$ removes the need for one.
 5. No physics beyond the papers. There is no defect rate-theory PDE, no pore nucleation or growth, and no mechanics, FCCI or fission gas. Porosity and sodium act only through the thermal conductivity, and irradiation only through $\xi$.
@@ -57,8 +57,22 @@ Each row is one small, runnable step that adds one physical process (rule 1 of �
 
 - Mass conservation: $\epsilon_m=\lvert\int_\Omega c\,\mathrm dV-\int_\Omega c_0\,\mathrm dV\rvert/\int_\Omega c_0\,\mathrm dV<10^{-6}$. With `coord_type = RZ`, MOOSE integral postprocessors include the $2\pi r$ weight automatically.
 - Bounds: $0<c<1$, $0\le\phi\le1$ (small overshoot allowed and recorded), $T>0$, $k>0$.
-- KKS consistency (from Step 1.4 on): $c=(1-h)c_{\alpha\beta}+hc_\gamma$ and equal phase chemical potentials to solver tolerance.
-- Every step directory contains one input file and a `README.md` of at most one page: what changed from the previous step, the key-data table (paper value, this run, tolerance, pass/fail), the sanity checks, and the run command.
+- KKS consistency (from Step 1.4 on): $c=(1-h)c_{\alpha\beta}+hc_\gamma$ and equal phase chemical potentials to solver tolerance in the assembled finite-element equations. The standard KKS kernels enforce these constraints in weak form; report pointwise interpolation discrepancies separately rather than equating them with nonlinear-solver residuals.
+- Every implemented step has a main input file, reproduction scripts and a `ReadMe.md`. Explain the purpose of each source, its original coefficients or extracted data, the transformations and equations, the intended use, comparisons and limitations. Preserve readable source references and generated evidence inside the step. Documentation length follows that explanation; there is no one-page limit.
+
+### 1.5 Recheck of Steps 1.1–1.5 (2026-11-02)
+
+| Step | Reproduced checks | Current scientific status |
+| --- | --- | --- |
+| 1.1 | 56 source comparisons, 75 MOOSE unary values, 225 phase-energy/derivative values | All pass; this verifies material implementation, not the full alloy phase diagram |
+| 1.2 | 30 material values and two independently extracted Li assessed-curve values | All pass; thermal-sign choice is not validated by these tracer checks |
+| 1.3 | 120 h baseline and mesh/time-step refinement; mass and Boltzmann–Matano checks | 2/3 experimental crossing targets pass; the central crossing remains outside tolerance |
+| 1.4 | Published fitted-mobility case and Li-gamma replacement, each at 16.5 h | All four Table 1 targets and three Fig. 7 curve crossings pass |
+| 1.5 | 284 EFPD baseline and refinement; RZ mass, bounds, fixed temperature and weak KKS checks | Reduced-model checks pass; 3/4 full-model Fig. 3 targets pass |
+
+The audit corrected three concrete problems: Step 1.3's input had drifted to 180 h although the comparison requires 120 h; its analyzer warned without rejecting the wrong time; and Steps 1.3/1.5 could choose a stale profile by modification time. The default is restored to 432000 s, a different duration is rejected for the paper comparison, and final profiles are selected by the completed history's output index. The old 180 h output is retained as an exploratory archive. Step 1.1's common-tangent explanation now includes the molar-volume conversion between density derivatives and molar chemical potentials.
+
+This plan also replaces obsolete descriptions with the implemented workflow: Step 1.2 focuses on tracer diffusion and chemical mobility; Step 1.5 uses source-pixel smoothing, local KKS initialization and a tested 10 s initial step. The original paper tolerances and failed comparisons remain visible. No thermodynamic coefficient, kinetic fit or experimental target was altered to improve agreement. The thermal-sign and modifier interpretations for future steps remain hypotheses to test, rather than results established by Steps 1.1–1.5.
 
 ---
 
@@ -69,6 +83,7 @@ Each row is one small, runnable step that adds one physical process (rule 1 of �
 The conserved variable is the Zr atom fraction $c$; from Step 1.4 on, the γ order parameter $\phi$ and the KKS phase concentrations are added; from Step 1.7 on, the temperature is an unknown.
 
 $$
+
 \frac{\partial c}{\partial t}=\nabla\cdot\left(M_c\nabla w\right)-\nabla\cdot\left(M_T\frac{\nabla T}{T}\right),
 \qquad
 w=\frac{\delta F}{\delta c},
@@ -76,11 +91,12 @@ w=\frac{\delta F}{\delta c},
 \frac{\partial\phi}{\partial t}=-L\frac{\delta F}{\delta\phi},
 \qquad
 0=\nabla\cdot\left(k\nabla T\right)+\dot q .
+
 $$
 
 PALM's convention is the flux $\mathbf J=-M_c\nabla w+M_T\nabla T/T$: a positive $M_T$ moves Zr toward the hot side. The heat equation is solved in its quasi-steady form, because the thermal relaxation time $r_0^2\rho c_p/k\approx1$ s is many orders of magnitude below the redistribution time and none of the papers gives $\rho$ and $c_p$.
 
-The papers do not share a sign convention, and Hirschhorn and Jung print one that their own results contradict:
+The following sign mapping is the plan's interpretation of differing printed equations and figures. Steps 1.1–1.5 do not test thermal redistribution, so the mapping remains to be validated in Steps 1.6–1.8:
 
 | Source | Printed | What the paper's own results require | `M_T` in PALM |
 | --- | --- | --- | --- |
@@ -103,6 +119,10 @@ Variable `w` carries the mass balance and variable `c` carries the definition of
 
 The KKS kernels are not AD, so the phase free energies, $h(\phi)$, $g(\phi)$ and $L$ are `DerivativeParsedMaterial` objects, with `T` added to their `coupled_variables` once temperature is a variable. `M_c`, `M_T`, `k` and $\dot q$ are `ADParsedMaterial` objects of $(c,\phi,c_{\alpha\beta},c_\gamma,T)$ that write $h(\phi)$ and $h_{\alpha\beta}(T)$ inline, which avoids a name clash between AD and non-AD properties. Burnup-dependent factors enter as AuxVariables set by `FunctionAux`. Solver: monolithic `NEWTON` with LU (the problems are 1-D), `IterationAdaptiveDT`.
 
+In Step 1.3, use `ADDerivativeParsedMaterial` for the original γ free energy: `ADSplitCHParsed` requires its AD composition derivative. This changes the material type from the Step 1.1 inspection input, without changing the energy expression.
+
+In Step 1.4, use MUMPS for the LU factorization (`-pc_factor_mat_solver_type mumps`). Its pivoting handles the zero diagonal blocks introduced by the KKS constraints; native PETSc LU failed at startup with a zero pivot. MUMPS is already available in the existing PALM/PETSc build.
+
 ### 2.3 Why `ADThermalMigration` replaces `SoretDiffusion`
 
 MOOSE's `SoretDiffusion` discretizes $\int_\Omega D\,Q\,c/(k_BT^2)\,\nabla T\cdot\nabla\psi\,\mathrm dV$ with $k_B$ hard-coded in eV/K. Expressing the papers' flux $M_T\nabla T/T$ with it needs $D=M_ck_BT/c$ and $Q=-M_T/M_c$. That mapping has three problems that grow in the multiphase model:
@@ -114,7 +134,9 @@ MOOSE's `SoretDiffusion` discretizes $\int_\Omega D\,Q\,c/(k_BT^2)\,\nabla T\cdo
 `ADThermalMigration` (in `include/kernels/` and `src/kernels/`) discretizes
 
 $$
+
 R_{\mathrm{TM}}=-\int_\Omega\frac{M_T}{T}\,\nabla T\cdot\nabla\psi\,\mathrm dV .
+
 $$
 
 It reads $M_T$ directly as an AD material property, accepts either sign (negative for α and β here), contains no physical constants, and obtains the full Jacobian through automatic differentiation. Its tests in `test/tests/kernels/ad_thermal_migration/` cover an exact steady state, a reversed gradient, a `PetscJacobianTester` run and equivalence with `SoretDiffusion`. The archived case `p1_mohanty/step1_1_kernel_swap` reproduces Mohanty's printed equations exactly, which was confirmed against an independent ODE steady state. MOOSE's own `ADCHSoretMobility` has the same weak form with the opposite sign; the PALM kernel is kept because its sign matches the convention of §2.1.
@@ -136,12 +158,13 @@ It reads $M_T$ directly as an AD material property, accepts either sign (negativ
 
 ```text
 palm/problem/uzr/
-├── data/                        digitized paper curves, one CSV per curve (§6)
-├── scripts/                     plot_exodus_cx_profile.py, compare.py, lever.py, mobility.py, matano.py
-├── p0_mohanty/                  archived SoretDiffusion runs (SD_Fitted, SD_non_Fitted, ADTM_non_Fitted)
+├── p0_mohanty/   
+│   ├── SD_Fitted/
+│   ├── SD_non_Fitted/
+│   └── ADTM_non_Fitted/
 ├── p1_hirschhorn/
-│   ├── step1_1_thermo/          Python only: phase boundaries and lever rule
-│   ├── step1_2_gamma_kinetics/  Python only: Li mobilities, D*, interdiffusivity, heat of transport
+│   ├── step1_1_thermo/          simplified and original free-energy materials
+│   ├── step1_2_gamma_kinetics/  γ tracer diffusivities and chemical mobility
 │   ├── step1_3_gamma_couple/
 │   ├── step1_4_beta_gamma_couple/
 │   ├── step1_5_kks_prescribed_T/
@@ -151,14 +174,19 @@ palm/problem/uzr/
 │   ├── step1_9_dp11/
 │   └── README.md                filled key-data tables of Part 1
 ├── p2_jung/
-│   ├── step2_1_heat/  step2_2_k0/  step2_3_porosity/  step2_4_sodium/  step2_5_dp11/
+│   ├── step2_1_heat/
+│   ├── step2_2_k0/
+│   ├── step2_3_porosity/
+│   ├── step2_4_sodium/
+│   ├── step2_5_dp11/
 │   └── README.md
 └── p3_wen/
-    ├── step3_1_red_dp81/  step3_2_red_dp11/
+    ├── step3_1_red_dp81/
+    ├── step3_2_red_dp11/
     └── README.md
 ```
 
-The empty placeholder directories `p1_mohanty/step1_2…step1_4`, `p2_wen/` and `p3_jung/` are replaced by this layout. No C++ beyond `ADThermalMigration` is planned. A C++ material is written only if a parsed expression becomes unreadable (the likely candidates are the Li mobilities and Jung's conductivity). MOOSE sources are not modified.
+Steps 1.1–1.5 keep their Python scripts next to their inputs, extracted data in `reference/` where applicable, and generated outputs in `results/`. The central `data/` and `scripts/` directories are unused placeholders; they are not dependencies of the completed steps. Directories for subsequent steps and part summaries in the diagram are planned. Existing archived cases are preserved. No C++ beyond `ADThermalMigration` is planned; MOOSE sources are not modified.
 
 ---
 
@@ -168,52 +196,68 @@ Goal: build the complete three-phase model step by step, from thermodynamics and
 
 ### 3.1 Model
 
-Free energies (J/mol; Hirschhorn Eqs. 18–19 with the corrections of §3.3; SGTE end-members in Appendix A):
+Molar free energies (J/mol; Hirschhorn Eqs. 18–19 with the corrections of §3.3; SGTE end-members in Appendix A):
 
 $$
-f_{\alpha\beta}=(1-c)\,G^{\alpha\text{-U}}+c\left(38000+G^{\alpha\text{-Zr}}\right)+RT\left[(1-c)\ln(1-c)+c\ln c\right]-7000\,c(1-c)+24.0\,T-23500.0
+
+f_{\mathrm m,\alpha\beta}=(1-c)\,G^{\alpha\text{-U}}+c\left(38000+G^{\alpha\text{-Zr}}\right)+RT\left[(1-c)\ln(1-c)+c\ln c\right]-7000\,c(1-c)+24.0\,T-23500.0
+
 $$
 
 $$
-f_{\gamma}=(1-c)\,G^{\gamma\text{-U}}+c\,G^{\beta\text{-Zr}}+RT_{\mathrm{ref}}\left[(1-c)\ln(1-c)+c\ln c\right]+c(1-c)\left[28369.0639-14.741714\,T_{\mathrm{ref}}+4992.02639(1-2c)+2609.10711(1-2c)^2\right],
+
+f_{\mathrm m,\gamma}=(1-c)\,G^{\gamma\text{-U}}+c\,G^{\beta\text{-Zr}}+RT_{\mathrm{ref}}\left[(1-c)\ln(1-c)+c\ln c\right]+c(1-c)\left[28369.0639-14.741714\,T_{\mathrm{ref}}+4992.02639(1-2c)+2609.10711(1-2c)^2\right],
 \qquad T_{\mathrm{ref}}=1010\ \mathrm K
-$$
-
-Phase field (Hirschhorn Eqs. 2–12): $h=\phi^3(6\phi^2-15\phi+10)$, $g=\phi^2(1-\phi)^2$, $F=\int\{[(1-h)f_{\alpha\beta}+hf_\gamma]/V_m+wg+\tfrac{\kappa}{2}\lvert\nabla\phi\rvert^2\}\,\mathrm dV$, $\kappa=3l\sigma$, $w=6\sigma/l$ with $l=500$ µm and $\sigma=0.5$ J/m², $L=2.5\times10^{-10}$ m³/(J s), and the KKS constraints. The α/β switch puts β above 662 °C:
 
 $$
+
+In the code and the remaining step descriptions, $f_i=f_{\mathrm m,i}/V_m$ denotes energy density in J/m³. With the same constant $V_m$ in both phases, $w=\partial f_i/\partial c_i=(\mu_{\mathrm{Zr}}-\mu_U)/V_m$; $w$ is not a molar chemical potential.
+
+Phase field (Hirschhorn Eqs. 2–12): $h=\phi^3(6\phi^2-15\phi+10)$, $g=\phi^2(1-\phi)^2$, $F=\int\{(1-h)f_{\alpha\beta}(c_{\alpha\beta},T)+hf_\gamma(c_\gamma,T)+Wg+\tfrac{\kappa}{2}\lvert\nabla\phi\rvert^2\}\,\mathrm dV$, $\kappa=3l\sigma$, $W=6\sigma/l$ with $l=500$ µm and $\sigma=0.5$ J/m², $L=2.5\times10^{-10}$ m³/(J s). Thus $\kappa=7.5\times10^{-4}\,\mathrm{J/m}$ and $W=6000\,\mathrm{J/m^3}$. Uppercase $W$ distinguishes the barrier coefficient from solver variable `w`. The KKS constraints are $c=(1-h)c_{\alpha\beta}+hc_\gamma$ and $f'_{\alpha\beta}=f'_\gamma=w$. The α/β switch puts β above 662 °C:
+
+$$
+
 h_{\alpha\beta}(T)=\frac12\left[1+\tanh\frac{T-935.15}{2}\right],
 \qquad
 \eta_\gamma=\phi,\quad\eta_\beta=h_{\alpha\beta}(1-\phi),\quad\eta_\alpha=(1-h_{\alpha\beta})(1-\phi).
-$$
-
-Mobilities (Hirschhorn Eqs. 13–17 in PALM's sign convention). The modifiers $s$ are 1 until Step 1.8:
 
 $$
+
+Mobilities (Hirschhorn Eqs. 13–17 in PALM's sign convention). The modifiers $s$ are 1 until Step 1.8. The chemical factor 1/5 applies from Step 1.5; the following thermal expressions are planned for Step 1.6 and are absent from the Step 1.5 PDE:
+
+$$
+
 M_c=\frac15\left[(1-h_{\alpha\beta})(1-h)M_c^{\alpha}+h_{\alpha\beta}(1-h)M_c^{\beta}+h\,M_c^{\gamma}\right],
 \qquad
 M_T=(1-h_{\alpha\beta})(1-h)M_T^{\alpha}+h_{\alpha\beta}(1-h)M_T^{\beta}+h\,M_T^{\gamma}
+
 $$
 
 $$
+
 M_c^{i}=\frac{c_{\alpha\beta}V_m}{RT}\,s_{D,i}\widetilde D_0^{i}e^{-Q_i/RT},
 \qquad
 M_T^{i}=-\,s_{Q,i}\widetilde Q_i^{*}\,\frac{c_{\alpha\beta}}{RT}\,s_{D,i}\widetilde D_0^{i}e^{-Q_i/RT}
 \qquad(i=\alpha,\beta)
+
 $$
 
 $$
+
 M_c^{\gamma}=V_m\,c_\gamma(1-c_\gamma)\left[c_\gamma\beta_U+(1-c_\gamma)\beta_{\mathrm{Zr}}\right],
 \qquad
 M_T^{\gamma}=s_{Q,\gamma}\,c_\gamma(1-c_\gamma)\left[\beta_U\widetilde Q_U^{*}-\beta_{\mathrm{Zr}}\widetilde Q_{\mathrm{Zr}}^{*}\right],
 \qquad
 \beta_i=\frac{s_\beta}{RT}\exp\left(\frac{Q_i(c_\gamma,T)}{RT}\right)
+
 $$
 
 $Q_i$ follows Li 2010 Eq. (2) and Table 2 for the U–Zr binary:
 
 $$
+
 Q_i=(1-c)\,Q_i^{U}+c\,Q_i^{\mathrm{Zr}}+c(1-c)\sum_{r=0}^{3}{}^{r}Q_i^{U,\mathrm{Zr}}(1-2c)^r .
+
 $$
 
 | Li Table 2 (J/mol) | U | Zr |
@@ -228,27 +272,35 @@ $$
 Heat conduction (from Step 1.7; Kim 2014 Eqs. 1, 2, 13, 14; Galloway 2015 Fig. 12):
 
 $$
+
 k=k_c(B)\,k_{\mathrm{U\text{-}Zr}}(T,x),
 \qquad
 k_{\mathrm{U\text{-}Zr}}=\left(1-\sqrt{1-x}\right)k_{\mathrm{Zr}}+\sqrt{1-x}\left[(1-x)k_U+x\,k_{c,\mathrm{Zr}}\right],
 \qquad
 x=W_{\mathrm{Zr}}=\frac{c\,M_{\mathrm{Zr}}}{c\,M_{\mathrm{Zr}}+(1-c)M_U}
+
 $$
 
 $$
+
 k_U=21.73+1.591\times10^{-2}T+5.907\times10^{-6}T^2,
 \qquad
 k_{\mathrm{Zr}}=8.853+7.082\times10^{-3}T+2.533\times10^{-6}T^2+2992/T
+
 $$
 
 $$
+
 k_{c,\mathrm{Zr}}=-102.0+200.1x-109.2x^2+9.435\times10^{-3}T+3.459\times10^{-5}T^2-0.02093\,xT
+
 $$
 
 $$
+
 \dot q=\frac{q'(1-B)}{\pi r_0^2}\left(1.248345-1.128840\,c\right),
 \qquad
 B=B_{\mathrm{end}}\frac{t}{t_{\mathrm{end}}}
+
 $$
 
 $k_c(B)$ is piecewise linear: 1 at $B=0$, 0.50 at $B=0.0075$, 0.70 at $B=0.015$, then constant. The power factor equals 1 at $c=0.220$, so with the conserved mean composition the total power stays $q'(1-B)$.
@@ -261,83 +313,115 @@ $k_c(B)$ is piecewise linear: 1 at $B=0$, 0.50 at $B=0.0075$, 0.70 at $B=0.015$,
 | Boundary conditions | zero flux for all composition and phase variables; $T(r_0)=T_s$ | Hirschhorn §3 |
 | DP-81 | $q'=24$ kW/m, $T_s=627$ °C = 900.15 K, $B_{\mathrm{end}}=0.036$, $t_{\mathrm{end}}=284$ EFPD | Hirschhorn §2.2; EFPD from Hofman 1996 as quoted by Jung |
 | DP-11 | $q'=25$ kW/m, $T_s=637$ °C = 910.15 K, $B_{\mathrm{end}}=0.077$, $t_{\mathrm{end}}\approx583$ EFPD | Hirschhorn §2.2; time scaled at the same burnup per unit power (derived) |
-| Initial state | $c_0=0.22$; $\phi$, $c_{\alpha\beta}$, $c_\gamma$ from the lever rule (Step 1.1) at the initial $T$: the prescribed $T$ in Steps 1.5–1.6, the beginning-of-life steady solution ($k_c=1$) from Step 1.7 on | Hirschhorn §4 (22 at.%), Fig. 6a |
-| Time step | adaptive, 1 s to $10^5$ s; steps hit $B=0.0075$ and $0.015$ exactly | Hirschhorn §3 |
+| Initial state | $c_0=0.22$; Step 1.5 computes local common tangents, clips the equilibrium weight, inverts $h(\phi)$ and solves the KKS partition at actual $c_0$; prescribed initial $T$ in Steps 1.5–1.6, beginning-of-life steady $T$ from Step 1.7 on | Hirschhorn §4 (22 at.%); explicit initialization choice in Step 1.5 |
+| Time step | Step 1.5: BDF2, adaptive, initial 10 s, maximum $10^5$ s; refinement initial 5 s and maximum $5\times10^4$ s. Burnup breakpoints apply when burnup-dependent heat conduction is introduced | Step 1.5 startup/refinement checks; Hirschhorn §3 gives the earlier 1 s starting choice |
 | α, β kinetics | $\widetilde D_0^{\alpha}=2.0\times10^{-7}$, $\widetilde D_0^{\beta}=5.7\times10^{-5}$ m²/s; $Q_\alpha=1.7\times10^{5}$, $Q_\beta=1.8\times10^{5}$ J/mol | Hirschhorn §2.1 (Hofman) |
 | α, β heats of transport | $\widetilde Q_\alpha^*=2.0\times10^{5}$, $\widetilde Q_\beta^*=4.5\times10^{5}$ J/mol | Hirschhorn §2.1 (Kim 2006, Galloway 2015) |
-| γ heats of transport | $\widetilde Q_U^*=+15.06$, $\widetilde Q_{\mathrm{Zr}}^*=-105.4$ kJ/mol | "average values" of Mohanty 2011, confirmed by Fig. 7b (§3.3) |
+| γ heats of transport | $\widetilde Q_U^*=+15.06$, $\widetilde Q_{\mathrm{Zr}}^*=-105.4$ kJ/mol | Rounded Mohanty 2011 averages; retained thermal-preview choice, to be tested against Fig. 7b in Step 1.8 |
 | Optimized modifiers (Step 1.8) | $s_{D,\beta}=2.722$, $s_\beta=9.981$, $s_{Q,\beta}=0.617$, $s_{Q,\gamma}=1.395$ | Hirschhorn Table 2 |
 
 ### 3.3 Paper issues and decisions
 
+Thermodynamic choices in this table are implemented in Steps 1.1–1.5. Thermal-sign and optimized-modifier choices are provisional interpretations for later steps. The approximate Fig. 7 values below are planning calculations, not outputs of a completed coupled reproduction.
+
 | Item | Printed | Evidence | Decision |
 | --- | --- | --- | --- |
-| Sign of the thermal term, Eq. (1) | $M_T>0$ moves Zr to the hot side | Fig. 7b gives a negative $\widetilde Q_\gamma^*=M_T^\gamma V_m/M_c^\gamma$ (−50 to −73 kJ/mol) while Zr enriches at the center; the text says the γ and β+γ regions "possess heats of transport with opposite signs" and that larger $\widetilde Q_\beta^*$ moves Zr outward (Fig. 11); Galloway 2015, the source of $\widetilde Q_\alpha^*$ and $\widetilde Q_\beta^*$, states that positive heats of transport drive Zr to the cold side | standard convention, implemented as the minus sign in $M_T^{\alpha,\beta}$ (§3.1) |
-| γ thermal mobility, Eq. (17) | $c_\gamma(1-c_\gamma)(\widetilde Q_U^*\beta_U+\widetilde Q_{\mathrm{Zr}}^*\beta_{\mathrm{Zr}})$ with Mohanty's averages | With Li's mobilities, only Mohanty's form $\beta_U\widetilde Q_U^*-\beta_{\mathrm{Zr}}\widetilde Q_{\mathrm{Zr}}^*$ times 1.395 reproduces Fig. 7b: expected −52, −55, −54, −75 kJ/mol at the center, 950 µm, bathtub and surface against ≈ −52, −56, −52, −73; the printed form gives +41 kJ/mol at the center, the wrong sign | Mohanty's form (§3.1) |
+| Sign of the thermal term, Eq. (1) | $M_T>0$ moves Zr to the hot side | Fig. 7b gives a negative effective heat of transport (−50 to −73 kJ/mol) while Zr enriches at the center; the text says the γ and β+γ regions "possess heats of transport with opposite signs" and that larger $\widetilde Q_\beta^*$ moves Zr outward (Fig. 11); Galloway 2015 states that positive heats of transport drive Zr to the cold side | keep PALM's flux convention in §2.1, including negative $M_T^{\alpha,\beta}$ and positive $M_T^\gamma$; when comparing with the paper's reported heat of transport, use $\widetilde Q_\gamma^*=-M_T^\gamma V_m/M_c^\gamma$ in PALM variables. Hirschhorn Eq. (21) prints the positive ratio; this explicit sign conversion is adopted for comparisons under PALM's flux convention |
+| γ thermal mobility, Eq. (17) | $c_\gamma(1-c_\gamma)(\widetilde Q_U^*\beta_U+\widetilde Q_{\mathrm{Zr}}^*\beta_{\mathrm{Zr}})$ with Mohanty's averages | Planning calculations with Li's mobilities suggest Mohanty's form $\beta_U\widetilde Q_U^*-\beta_{\mathrm{Zr}}\widetilde Q_{\mathrm{Zr}}^*$ times 1.395 could match Fig. 7b: expected −52, −55, −54, −75 kJ/mol at the center, 950 µm, bathtub and surface against ≈ −52, −56, −52, −73; the printed form gives +41 kJ/mol at the center | retain Mohanty's form as the explicit hypothesis in §3.1; test its sign and magnitude in Steps 1.6–1.8 |
 | α/β switch, Eq. (3) | $h_{\alpha\beta}=1.0-\tfrac12\tanh[(T-T_{\alpha\beta})/2]$, which runs from 0.5 to 1.5 | Figs. 3–6: β inside where $T>662$ °C, α outside | $h_{\alpha\beta}=\tfrac12[1+\tanh((T-935.15)/2)]$ |
 | α/β correction term, Eq. (18) | $-29.333333T+24106.6667$ | with it U-22Zr never becomes single-phase γ below 1060 K, contradicting the stated 693 °C transition and Figs. 2–4; Wen Eq. (10) and Jung Eq. (23) print $+24T-23500$, which puts the transition at ≈ 970 K | $+24.0T-23500.0$ |
 | $f_\gamma$, Eq. (19) | "$c+G_0^{\beta\text{-Zr}}$"; $4992.02639(1-c)c$; $2609.10711[(1-c)c]^2$ | Quaini's bcc parameters, which these coefficients are, multiply $(1-2c)^k$; with $(1-c)c$ the transition drops to ≈ 942 K | $c\,G^{\beta\text{-Zr}}$, $(1-2c)$, $(1-2c)^2$ |
 | Free-energy simplification | chemical mobility divided by "approximately five" | — | 5, in Steps 1.5–1.9 only; Steps 1.3–1.4 use Quaini's unsimplified energies and no factor |
-| Modifier meaning, Table 2 | "$M_c^\gamma$" 9.981 and "$\widetilde D_0^\beta$" 2.722 | Fig. 7a and 7b are reproduced only if 9.981 scales $\beta_U,\beta_{\mathrm{Zr}}$ (so both $M_c^\gamma$ and $M_T^\gamma$) and the 1.395 heat-of-transport factor appears alone in $\widetilde Q_\gamma^*$ | $s_\beta$ multiplies $\beta_i$; $s_{D,\beta}$ multiplies $\widetilde D_0^\beta$ in both $M_c^\beta$ and $M_T^\beta$; $s_{Q}$ multiply the heats of transport |
+| Modifier meaning, Table 2 | "$M_c^\gamma$" 9.981 and "$\widetilde D_0^\beta$" 2.722 | The planning interpretation of Fig. 7a and 7b is that 9.981 scales $\beta_U,\beta_{\mathrm{Zr}}$ (so both $M_c^\gamma$ and $M_T^\gamma$) and the 1.395 heat-of-transport factor appears explicitly in $\widetilde Q_\gamma^*$ | provisionally let $s_\beta$ multiply $\beta_i$, $s_{D,\beta}$ multiply $\widetilde D_0^\beta$ in both mobilities, and $s_Q$ multiply the heats; verify in Step 1.8 |
 | Linear power | "240 W/m" | Hofman, Jung: 24 kW/m | 24 kW/m (DP-81), 25 kW/m (DP-11) |
 | Simulated time | not stated | DP-81 needed 284 EFPD (Hofman, quoted by Jung) | real irradiation time (§3.2); the Part 1 fit slot is reserved for it |
 | Fresh conductivity, radial power | cited only (Kim 2014; Galloway 2015) | Kim Eqs. 1, 2, 13, 14 (the leading −102.0 of Eq. 14 and +2992/T of Eq. 2 checked on the PDF image and against Kim Fig. 1); Galloway Fig. 12 fit | as in §3.1 |
-| SGTE end-members | cited (Dinsdale 1991) | Jung's Appendix A prints α-U and γ-U, with "ln(T)" in place of $T\ln T$ | Appendix A of this plan (checked against the pure-element transition temperatures) |
+| SGTE end-members | cited (Dinsdale 1991); Jung's appendix prints a subset | Direct comparison with the official Thermo-Calc PURE5.1 archive confirms Appendix A's coefficients; Jung omits $T$ in logarithmic terms and has different Zr expressions | use the versioned database entries and per-row sources in Appendix A; transition checks are approximate numerical diagnostics, not the source of the coefficients |
 | Initial $\phi$, $T$; heat-equation form | not given | Fig. 6a (beginning of life) | §3.2; quasi-steady heat equation |
 | PIE data | captured from Hofman 1996 | Figs. 3–5 | digitize from Figs. 4 (DP-81) and 5 (DP-11) |
 
 ### 3.4 Steps
 
-#### Step 1.1: Thermodynamics (no PDE)
+#### Step 1.1: Prepare the free energies (no PDE)
 
-- Adds: $f_{\alpha\beta}$ and $f_\gamma$ of §3.1, and Quaini's full energies for α-U, β-U and bcc (Quaini Appendix D: α-U $G_{\mathrm{Zr}}=G_{\mathrm{HSER}}^{\mathrm{Zr}}+38000$, ${}^0L=-7000$; β-U $G_U=G^{\mathrm{TET}}_{U}$, $G_{\mathrm{Zr}}=G_{\mathrm{HSER}}^{\mathrm{Zr}}+3400$, ${}^0L=+27000$; bcc ${}^0L=28369.0639-14.741714T$, ${}^1L=4992.02639$, ${}^2L=2609.10711$), as `DerivativeParsedMaterial` objects and in `scripts/lever.py` (common tangent and lever rule).
-- Checks: MOOSE and Python agree on $f$, $\partial f/\partial c$ and $\partial^2f/\partial c^2$ at a few $(c,T)$ points (single-element run with `MaterialRealAux` output).
-- Key data (Hirschhorn Fig. 2 and §4): for U-22Zr, γ above ≈ 693 °C, β+γ between 662 and 693 °C, α+γ below 662 °C; the simplified and Quaini diagrams agree except in the hatched region ($c<0.15$ above 693 °C). Hirschhorn 2020: the β/γ gap at 750 °C is 2–4 at.% Zr.
-- Expected: U-22Zr single-phase γ above ≈ 970 K; $c_\gamma\approx0.67$, 0.57, 0.51 and $\phi\approx0.40$, 0.44, 0.46 at 900, 935, 950 K; $c_{\alpha\beta}\approx0.014$. Quaini at 1023 K: β/γ tie-line 0.0066/0.0225 with ${}^0L_\beta=27000$ and 0.020/0.040 with Hirschhorn 2020's ${}^0L_\beta=21500$.
-- Pass: transition temperature within ±10 K, $c_\gamma$ within ±0.03, $\phi$ within ±0.05, the 1023 K tie-line within ±0.005.
-- Output: $\phi$, $c_{\alpha\beta}$, $c_\gamma$ as functions of $T$ for the initial conditions of Steps 1.5–1.9.
+Goal: obtain two reusable thermodynamic descriptions. Each description contains the energies of the phases used later, rather than one energy for the entire alloy.
 
-#### Step 1.2: γ kinetics (no PDE)
-
-- Adds: Li's atomic mobilities (§3.1 table) and the γ thermal mobility in `scripts/mobility.py` and as AD materials.
-- Key data and expected values:
-
-| Quantity | Paper | Expected |
+| Description | Required phase energies | Used in |
 | --- | --- | --- |
-| Tracer $D^*_U$ in bcc U, 1100 K | Li Fig. 2a | $6.5\times10^{-13}$ m²/s |
-| Tracer $D^*_{\mathrm{Zr}}$ in bcc U, 1100 K | Li Fig. 2c | $9.5\times10^{-15}$ m²/s |
-| Tracer $D^*_{\mathrm{Zr}}$ in bcc Zr, 1300 K | Li Fig. 2b | $1.8\times10^{-13}$ m²/s |
-| $\log_{10}\widetilde D$ at 1223 K, $c=0.2/0.4/0.6/0.8$ (Quaini bcc at local $T$) | Li Fig. 3c,d: ≈ −12.95/−13.3/−13.55/−13.6 | −13.25/−13.56/−13.74/−13.78 |
-| $\widetilde D_\gamma=RT M_c^\gamma/(V_mc_\gamma)$ with $s_\beta=9.981$ (Hirschhorn Eq. 20): center, surface | Hirschhorn Fig. 7a: ≈ $2.5\times10^{-14}$, ≈ $8\times10^{-16}$ m²/s | $2.4\times10^{-14}$, $7\times10^{-16}$ m²/s |
-| $\widetilde Q_\gamma^*$ with $s_{Q,\gamma}=1.395$ at (974 K, 0.44), (955 K, 0.40), (940 K, 0.55), (900 K, 0.67) | Hirschhorn Fig. 7b: ≈ −52, −56, −52, −73 kJ/mol | −52, −55, −54, −75 kJ/mol |
+| Simplified Hirschhorn, with §3.3 corrections | $f_{\alpha\beta}(c,T)$ and $f_\gamma(c,T)$ from §3.1 | Steps 1.5 onward |
+| Original Quaini | $f_\alpha(c,T)$, $f_\beta(c,T)$ and $f_\gamma(c,T)$ | Steps 1.3–1.4 |
 
-- Pass: tracer diffusivities within 0.1 decade of Li's curves (they test the mobility parameters alone); $\widetilde Q_\gamma^*$ within ±5 kJ/mol; $\widetilde D_\gamma$ within 0.15 decade. The interdiffusivity sits 0.2–0.3 decades below Li's curve because Li used Chevalier's bcc energy, whose thermodynamic factor is larger; record the offset, which carries into Step 1.3.
-- This step fixes the γ thermal-mobility form and its sign before any PDE is run.
+- Prepare: use the unary functions in Appendix A. For original α-U use $G_{\mathrm{Zr}}=G_{\mathrm{HSER}}^{\mathrm{Zr}}+38000$ and ${}^0L=-7000$; for β-U use $G_U=G^{\beta\text{-U}}$, $G_{\mathrm{Zr}}=G_{\mathrm{HSER}}^{\mathrm{Zr}}+3400$ and ${}^0L=27000$. Original bcc uses §3.1's γ expression with local $T$ in place of $T_{\mathrm{ref}}$ in the mixing terms. Simplified γ keeps $T_{\mathrm{ref}}=1010\,\mathrm{K}$ only in those terms; unary energies retain local $T$.
+- Implement: `DerivativeParsedMaterial` expressions with composition derivatives through second order. Convert molar energies to energy density with $f=f_{\mathrm m}/V_m$. Keep all generated files in `step1_1_thermo/`.
+- Minimal check: compare $f$, $\partial f/\partial c$ and $\partial^2f/\partial c^2$ against direct evaluation at just three representative points: $(c,T)=(0.02,900\,\mathrm{K})$, $(0.22,950\,\mathrm{K})$ and $(0.67,1023.15\,\mathrm{K})$. Use one element, `MaterialRealAux`, no PDE; agreement tolerance `rtol = 1e-10`, `atol = 1e-3 J/m³` after unit conversion.
+- Source and branch verification: `run.py --verify-unaries` expands the three points to 15, adding 298.15, 1223 and 2127.999 K and the three uranium breakpoints (941.5, 955, 1049 K), each with ±0.001 K neighbors at $c=0.22$. It checks 56 source evaluations, 75 actual MOOSE unary values and 225 phase energies/derivatives. All pass; maximum phase absolute error is $9.54\times10^{-6}\,\mathrm{J/m^3}$. The pure-element audit reads the archived PURE5 files directly.
+- Done when: both descriptions are available as checked material expressions, with units, sources and the run command recorded in `ReadMe.md`. Full phase-diagram reconstruction, figure digitization and temperature-dependent initialization tables are optional supporting work. The modified β parameter and tie-line check belong to Step 1.4; equilibrium initialization belongs to Step 1.5.
+
+#### Step 1.2: Prepare γ tracer diffusivities and chemical mobility (no PDE)
+
+Purpose: obtain the two species diffusion functions required by the cited Li assessment, then convert them to the mobility consumed by the phase-field equation. A single constant diffusion coefficient would discard the composition and temperature dependence used by Hirschhorn.
+
+- Original source: Li 2010 Eq. (2), Table 2, reproduced in §3.1 and the step's `ReadMe.md`. Li is Hirschhorn's cited γ-mobility source. The signed quantity $Q_i$ already includes the Arrhenius prefactor and activation term; use $D_i^*=\exp(Q_i/RT)$ and $\beta_i=D_i^*/(RT)$, with no extra negative sign.
+- Output needed for isothermal diffusion: the two tracer diffusivities and $M_c^\gamma=V_m c(1-c)[c\beta_U+(1-c)\beta_{\mathrm{Zr}}]$. The tabulated kinetic average $D_{\mathrm{kinetic}}=cD_U^*+(1-c)D_{\mathrm{Zr}}^*$ is not generally the interdiffusion coefficient. With the chosen free energy, $\widetilde D=M_c^\gamma f_\gamma''=D_{\mathrm{kinetic}}c(1-c)f_{\mathrm m,\gamma}''/(RT)$.
+- Source-curve check: `digitize.py` extracts two values from Li's black assessed curves in Fig. 2a,c at pure U and 1100 K. Extracted $D_U^*=6.489665\times10^{-13}$ and $D_{\mathrm{Zr}}^*=9.486492\times10^{-15}\,\mathrm{m^2/s}$ agree with equations within 0.1 decade. These are independently extracted graphical readings of Li's assessment, not independent raw experimental measurements.
+- Material verification: compare six MOOSE properties with Python at $(c,T)=(0.22,1100)$, $(0.44,974)$, $(0,1100)$, $(1,1100)$ and $(0.13,1223)$, with temperature in kelvin. All 30 pass (`rtol = 1e-10`, `atol = 0`); both pure-end chemical mobilities are zero while the tracer values remain finite.
+- Separate thermal preview: the six-property workflow retains $M_T^\gamma$ from the existing Mohanty-based choice, using rounded molar heats +15060 and −105400 J/mol. These heats are not required to compute the tracer or isothermal chemical diffusivity. Their provenance and the unresolved sign interpretation are documented separately; material agreement only checks the implemented expression.
+- Reuse: `tracer_diffusivities(c,T)` returns the two species functions; `evaluate(c,T,vm)` retains the six material properties. `results/diffusion_coefficients.csv` is the readable diffusivity output. No PDE, fitted scale or new full-curve reproduction is required. Step 1.3 uses the chemical mobility with original γ thermodynamics; Step 1.5 evaluates it at the KKS gamma concentration and uses the stated factor 1/5.
 
 #### Step 1.3: Single-phase γ interdiffusion (isothermal couple)
 
 - Adds: the first PDE: split Cahn–Hilliard with `ADSplitCHParsed`, $f_\gamma$ of Quaini's bcc at local $T$ (Hirschhorn's $f_\gamma$ with $T$ in place of $T_{\mathrm{ref}}$), $M_c^\gamma$ with Li's mobilities, no thermotransport.
-- Setup: Li Fig. 5b, Zr against U-13 at.% Zr at 1223 K for 120 h; 1-D Cartesian, $-1000\le x\le1000$ µm, 1000 elements; $c=0.999$ for $x<0$ and 0.13 for $x>0$ with a 2 µm tanh step.
-- Key data (Muller's points in Li Fig. 5b): $x_U=0.1$ at ≈ −180 µm, $x_U=0.5$ at the Matano plane, $x_U=0.8$ at ≈ +280 µm.
-- Expected: ≈ −145, +8 and +220 µm, about 20 % narrower than the data because of the thermodynamic factor (Step 1.2).
-- Pass: the two outer positions within ±25 %, the Matano plane within ±10 µm.
-- Sanity: $\epsilon_m<10^{-6}$; the Boltzmann–Matano analysis of the simulated profile (`scripts/matano.py`) returns the input $\widetilde D(c)$ of Step 1.2 within 10 %.
+- Setup: Li Fig. 5b, Zr against U-13 at.% Zr at 1223 K for 120 h (`end_time = 432000`); 1-D Cartesian, $-1000\le x\le1000$ µm, 1000 elements; $c=0.999$ for $x<0$ and 0.13 for $x>0$ with a 2 µm tanh step.
+- Key data: linear interpolation between digitized Muller symbols in Li Fig. 5b gives positions −184.97, −6.91 and +279.83 µm at $x_U=0.1$, $0.5$ and $0.8$, respectively. Reference CSVs and the source artwork are in `step1_3_gamma_couple/reference/`; estimated reading uncertainty is 10 µm and 0.01 atom fraction, not experimental error bars. The 50 % crossing is distinct from the Matano plane, which is defined by mass balance.
+- Model comparison: retain Quaini's original γ energy and Li's unmodified mobilities. Li used Chevalier's energy, so this combination is not an exact reproduction of Li's calculation. The computed crossings are −145.13, +7.61 and +219.61 µm; the 10–80 % width is 21.5 % narrower than the experimental width. Its squared width ratio is approximately 0.616, a descriptive diffusivity scale estimate rather than a concentration-dependent diffusivity ratio or a fitted correction.
+- Pass: retain the two outer-position tolerances of ±25 % and the middle-position tolerance of ±10 µm, each relative to the digitized experimental crossing. Current result: 2/3 pass; the middle-position error is 14.52 µm, so paper validation is not fully passed. Do not change the material parameters or widen the tolerance to hide this discrepancy.
+- Sanity: $\epsilon_m<10^{-6}$; the Boltzmann–Matano analysis in the step's `analyze.py` returns the input $\widetilde D(c)=M_c^\gamma\,\partial^2 f_\gamma/\partial c^2$ within 10 % over $0.2\le c_\gamma\le0.9$, using the materials from Steps 1.1–1.2. Exclude the nearly flat terminal tails where inversion is ill-conditioned. The completed run has mass error $2.31\times10^{-14}$ and maximum diffusivity error 2.20 %. Refining to 2000 elements and reducing the maximum step from 1800 to 900 s changes the three crossings by at most 0.010 µm, too little to explain the failed middle target. The analyzer rejects a different duration. The earlier 648000 s run is retained under `results/archive_180h_before_audit/`; it is not the Fig. 5b validation result.
 
 #### Step 1.4: Two-phase β/γ KKS diffusion (isothermal couple)
 
 - Adds: KKS with one order parameter and a moving β/γ interface, without a temperature gradient. Thermodynamics: Quaini's β-U (with Hirschhorn 2020's ${}^0L_\beta=21500$) and bcc at local $T$; $V_m=1.309\times10^{-5}$ m³/mol.
-- Setup (Hirschhorn 2020 §3–4): β-U against U-18.6 at.% Zr (γ) at 750 °C for 16.5 h; 1-D Cartesian, $-161\le x\le839$ µm, 1000 elements, initial interface at 339 µm (tanh profile of Hirschhorn 2020 Eq. 14 for $c$ from 0 to 0.186 and $\phi$ from 0 to 1). Interface $l=10$ µm, $\sigma=1$ J/m², $\alpha=2.94$, so $\kappa=3l\sigma/\alpha$ and $w=6\alpha\sigma/l$; $L=10^{-9}$ m³/(J s). Mobility $M=(1-h)M_\beta+hM_\gamma$ with the fitted forms of Hirschhorn 2020 Eqs. 15–16, $M_\beta=c_\beta(1-c_\beta)(8\times10^{-19}c_\beta^2+10^{-23})$ and $M_\gamma=c_\gamma(1-c_\gamma)[0.11(0.186-c_\gamma)^{24}+10^{-22}]$ m⁵/(J s).
+- Setup (Hirschhorn 2020 §3–4): β-U against U-18.6 at.% Zr (γ) at 750 °C for 16.5 h; 1-D Cartesian, $-161\le x\le839$ µm, 1000 elements, initial interface at 339 µm (tanh profile of Hirschhorn 2020 Eq. 14 for $c$ from 0 to 0.186 and $\phi$ from 0 to 1). Interface $l=10$ µm, $\sigma=1$ J/m², $\alpha=2.94$, so $\kappa=3l\sigma/\alpha$ and $W=6\alpha\sigma/l$; $L=10^{-9}$ m³/(J s). Mobility $M=(1-h)M_\beta+hM_\gamma$ with the fitted forms of Hirschhorn 2020 Eqs. 15–16, $M_\beta=c_\beta(1-c_\beta)(8\times10^{-19}c_\beta^2+10^{-23})$ and $M_\gamma=c_\gamma(1-c_\gamma)[0.11(0.186-c_\gamma)^{24}+10^{-22}]$ m⁵/(J s).
 - Key data (Hirschhorn 2020 Table 1, experiment; the paper's own simulation in parentheses): phase plane $x_P=263$ (260) µm; peak $\lvert\widetilde J/\rho\rvert=40$ (41) $\times10^{-6}$ µm/s; $\widetilde D^{\mathrm{eff}}_\beta=60$ (67) and $\widetilde D^{\mathrm{eff}}_\gamma=30$ (33) $\times10^{-15}$ m²/s; isoconcentration step at the interface from $c\approx0.02$ to $\approx0.04$ (Fig. 2).
+- Thermodynamic setup check: at 1023.15 K, the modified β interaction parameter ${}^0L_\beta=21500$ J/mol gives the expected β/γ tie-line approximately 0.020/0.040, compared with Hirschhorn 2020's reported 2–4 at.% gap; each endpoint must be within ±0.005. The original 27000 J/mol case gives approximately 0.0066/0.0225 and remains a separate parameter case.
 - Pass: $x_P$ within ±10 µm; peak flux within ±15 %; $\widetilde D^{\mathrm{eff}}$ within ±25 % (Boltzmann–Matano as in Hirschhorn 2020 Eqs. 17–23, excluding $0.01\le\phi\le0.99$).
-- Sanity: KKS constraints; replacing $M_\gamma$ by the Li-based form (Hirschhorn 2020 Eq. 25) reproduces the "DICTRA γ" curve of Hirschhorn 2020 Fig. 7.
+- Completed result: all four Table 1 checks pass. PALM gives $x_P=261.04$ µm, peak flux $40.22\times10^{-6}$ µm/s, and effective diffusivities $66.79\times10^{-15}$ and $32.05\times10^{-15}$ m²/s for beta and gamma. The modified-energy tie-line is 0.020095/0.039596; the 27000 J/mol case remains unchanged in Step 1.1. These runs reproduce the published fitted mobilities without performing another fit. Because those mobilities were calibrated to the same experiment, this is a reproduction check, not an independent prediction of that experiment.
+- Sanity: normalized assembled KKS residuals are below $10^{-8}$; nodal discrepancies are recorded separately in `results/summary.json`. Replacing $M_\gamma$ by the Li-based form (Hirschhorn 2020 Eq. 25) reproduces the "DICTRA γ" composition curve of Fig. 7: at $c=0.08$, $0.12$ and $0.16$, digitized positions are 339.56, 370.81 and 388.68 µm; PALM differs by at most 0.80 µm, within the stated ±10 µm curve-check tolerance. The source image, extraction method and reference CSVs are retained in `step1_4_beta_gamma_couple/reference/`.
+- Numerical details: both runs reach 59400 s with relative mass error below $3\times10^{-15}$. Initial pure U is represented by $c=10^{-8}$ to keep ideal-solution logarithms finite; no energy expression is changed. The largest transient order-parameter overshoot is $7.19\times10^{-7}$, recorded under §1.4's small-overshoot allowance (explicit limit $10^{-6}$ for this step). All generated files and the reproduction command are in `step1_4_beta_gamma_couple/` and its `ReadMe.md`.
 
-#### Step 1.5: Three-phase KKS model in a prescribed temperature field
+#### Step 1.5: Simplified KKS with a prescribed radial temperature
 
-- Adds: Hirschhorn's α/β/γ model (§3.1) in RZ: simplified energies, $h_{\alpha\beta}(T)$, interface $l=500$ µm, $L=2.5\times10^{-10}$, $M_c$ divided by 5, all modifiers 1; no thermotransport.
-- Setup: $T(r)$ prescribed as an AuxVariable from the digitized dashed curve of Hirschhorn Fig. 3 (≈ 707 °C at the center, 627 °C at the surface), held fixed; run for 284 EFPD.
-- Key data (Hirschhorn Fig. 3, phase curves): $\phi=1$ for $r\lesssim960$ µm; β+γ from ≈ 960 to ≈ 1640 µm with $\eta_\beta\approx0.5$–0.6; α+γ beyond ≈ 1650 µm with $\eta_\alpha\approx0.56$–0.6.
-- Pass: zone boundaries within ±60 µm; $\phi$ within ±0.05.
-- Sanity: away from the zone boundaries, $\phi$ equals the lever-rule value of Step 1.1 at the local $T$ within ±0.02; $\epsilon_m<10^{-6}$ with the RZ weight.
+This step tests the reduced radial model before adding thermal migration. It uses one order parameter between the combined α/β energy and γ; $h_{\alpha\beta}(T)$ only subdivides the non-gamma field for kinetics and reporting. It is not a three-independent-order-parameter KKS system.
+
+- Physics and setup: simplified energies from Step 1.1, $h$ of order five, simple double-well barrier, $V_m=1.249\times10^{-5}\,\mathrm{m^3/mol}$, $l=500\,\mathrm{\mu m}$, $\sigma=0.5\,\mathrm{J/m^2}$, $W=6000\,\mathrm{J/m^3}$, $\kappa=7.5\times10^{-4}\,\mathrm{J/m}$ and $L=2.5\times10^{-10}\,\mathrm{m^3/(J\,s)}$. Use the chemical mobility in §3.1 divided by 5, all optimization modifiers 1. No thermal migration or heat-conduction equation is present.
+- Geometry and duration: 1000 linear elements in 1-D RZ, $0\le r\le2170\,\mathrm{\mu m}$, zero-flux composition and phase boundaries, initially $c_0=0.22$, run for 284 EFPD = 24537600 s. This duration comes from Jung's quotation of Hofman; Hirschhorn does not report its simulated time.
+- Temperature source: `digitize.py` extracts the original 1033 × 762 Fig. 3 raster (PDF p. 6, journal p. 148), retaining 498 grey-curve pixel readings and their axis calibration. Black experimental stars and nearby grey edges are excluded. The prescribed field is a constrained even quartic fitted to those pixels alone:
+
+$$
+
+T(r)=900.15+74.82323447291938\left[1-\left(\frac{r}{R}\right)^2\right]
++4.526984207737838\left[1-\left(\frac{r}{R}\right)^4\right],\qquad
+R=0.002170\,\mathrm m.
+
+$$
+
+Here temperature is in kelvin. The fit enforces symmetry at the center and 627 °C at the surface; it gives 706.3502 °C at the center. Pixel residuals are 0.1707 K RMS and 0.6011 K maximum, within the 1 K reconstruction tolerance. Raw, piecewise-linear raster interpolation produced artificial spatial forcing through the chemical-potential gradient, so the smooth reconstruction is used. This is a fit to source temperature data, not a kinetic fit to the simulated phase fields. Original pixels, coefficients and diagnostic runs remain available.
+
+- Initialization: solve common tangents at each local temperature; set $h_{\mathrm{eq}}=\operatorname{clip}[(c_0-c_{\alpha\beta}^{\mathrm{eq}})/(c_\gamma^{\mathrm{eq}}-c_{\alpha\beta}^{\mathrm{eq}}),0,1]$ and invert $h(\phi)$ to obtain $\phi$. Then solve both KKS constraints at actual $c_0$, including nodes with an absent phase. `thermodynamics.py` generates `results/initial_conditions.csv`; no pre-existing Step 1.1 initialization table is required.
+- Numerical controls: BDF2, monolithic Newton and MUMPS LU, adaptive initial step 10 s and maximum step 100000 s. A 1 s start produced a transient order-parameter overshoot; the documented 10 s start removes it without changing the PDE, material parameters or initial composition. Refinement uses 2000 elements, initial 5 s and maximum 50000 s.
+- Observables: compare the published field $\eta_\gamma=\phi$, not the interpolation weight $h(\phi)$. Define the gamma-edge marker as the $\phi=0.75$ crossing before the simulation comparison; the original visual estimate “pure gamma to approximately 960 µm” was not a precise crossing definition.
+
+| Fig. 3 quantity | Digitized source | Step 1.5 | Original tolerance | Result |
+| --- | --- | --- | --- | --- |
+| Gamma marker, $\phi=0.75$ | 950.77 µm | 830.38 µm | ±60 µm | FAIL |
+| Alpha/beta equal-fraction position | 1640.47 µm | 1642.44 µm | ±60 µm | PASS |
+| $\phi$ at 1250 µm | 0.45854 | 0.46426 | ±0.05 | PASS |
+| $\phi$ at 1900 µm | 0.41692 | 0.41178 | ±0.05 | PASS |
+
+The reduced-model checks pass: relative RZ mass error $5.55\times10^{-15}$, no order-parameter overshoot, normalized weak KKS residuals below $10^{-8}$, and unchanged prescribed temperature. Away from the gamma marker by 250 µm and the α/β switch by 50 µm, the maximum difference from local lever-rule $\phi$ is 0.000335, below 0.02. These exclusion distances are fixed diagnostic choices, not adjusted to improve the result.
+
+Refinement changes the gamma marker by 0.00163 µm and gives maximum coarse-node profile changes below $9.56\times10^{-5}$ in $c$ and $1.55\times10^{-4}$ in $\phi$. It therefore does not explain the 120.39 µm paper discrepancy. Fig. 3 is a full-model prediction with thermal migration and evolving temperature, while this reduced step omits both. That difference limits a direct validation claim; it does not prove which omitted term or modeling choice causes the discrepancy.
+
+`run.py --refine` reproduces both runs; `run.py --analyze-only --refine` rechecks existing output. `results/summary.json` reports `model_checks_passed` and `paper_comparisons_passed` separately. The run returns a nonzero exit status for the retained paper mismatch even when the PDE solves and all reduced-model checks pass. Steps 1.6–1.8 must revisit the full-model comparison without silently widening its tolerance.
 
 #### Step 1.6: Thermotransport in α, β and γ
 
@@ -357,7 +441,7 @@ $k_c(B)$ is piecewise linear: 1 at $B=0$, 0.50 at $B=0.0075$, 0.70 at $B=0.015$,
 #### Step 1.8: Optimized modifiers (DP-81)
 
 - Adds: Hirschhorn's Table 2 modifiers (§3.2). Nothing else changes.
-- Key data (Hirschhorn Fig. 4 at 3.6 at.%): Zr ≈ 0.44 for $r\lesssim850$ µm (PIE ≈ 0.45–0.50); γ edge ≈ 930 µm; β-rich bathtub ($\eta_\beta\approx1$) at ≈ 1100–1350 µm with Zr ≈ 0.01–0.02; Zr ≈ 0.18–0.20 at ≈ 1370–1550 µm, peak ≈ 0.25 at ≈ 1620 µm, ≈ 0.21 in α+γ; α/β switch ≈ 1650 µm; center ≈ 701 °C. Fig. 6: center Zr ≈ 0.30, 0.37, 0.44 at 0.75, 1.5, 3.6 at.%. Fig. 7a/b along the radius as in Step 1.2.
+- Key data (Hirschhorn Fig. 4 at 3.6 at.%): Zr ≈ 0.44 for $r\lesssim850$ µm (PIE ≈ 0.45–0.50); γ edge ≈ 930 µm; β-rich bathtub ($\eta_\beta\approx1$) at ≈ 1100–1350 µm with Zr ≈ 0.01–0.02; Zr ≈ 0.18–0.20 at ≈ 1370–1550 µm, peak ≈ 0.25 at ≈ 1620 µm, ≈ 0.21 in α+γ; α/β switch ≈ 1650 µm; center ≈ 701 °C. Fig. 6: center Zr ≈ 0.30, 0.37, 0.44 at 0.75, 1.5, 3.6 at.%. Fig. 7a: effective γ diffusivity ≈ $2.5\times10^{-14}$ m²/s at the center and ≈ $8\times10^{-16}$ m²/s at the surface; Fig. 7b: effective γ heat of transport ≈ −52, −56, −52 and −73 kJ/mol at the center, 950 µm, bathtub and surface. Compare these only after the published modifiers are applied.
 - Pass: zone edges within ±60 µm; γ-zone Zr within ±0.03; bathtub Zr < 0.05; center temperatures within ±8 K. Report the $L_2$ error against the DP-81 PIE next to Hirschhorn's own curve.
 - If the key data are missed, the single Part 1 fit is $t_{\mathrm{end}}$, fitted on the γ-zone Zr and then frozen.
 
@@ -379,6 +463,7 @@ Goal: starting from the Step 1.8 model, replace Hirschhorn's uniform conductivit
 Jung keeps Hirschhorn's thermodynamics, interface parameters and "optimized mobilities" (Jung §2.1 and Tables 2–3), so everything in §3.1 stays except the conductivity, the heat source and the setup:
 
 $$
+
 k=P_c\,(1-P)^{1.5}\,k_0(T,c),
 \qquad
 k_0=a_1+a_2T+a_3T^2,
@@ -388,17 +473,21 @@ a_1=17.5\,\frac{1-2.23W_{\mathrm{Zr}}}{1+1.61W_{\mathrm{Zr}}},
 a_2=1.54\times10^{-2}\,\frac{1+0.061W_{\mathrm{Zr}}}{1+1.61W_{\mathrm{Zr}}},
 \qquad
 a_3=9.38\times10^{-6}
+
 $$
 
 $$
+
 P_c=1-\frac{3P_{\mathrm{Na}}}{1-P}\cdot\frac{1-k_{\mathrm{Na}}/k_0}{1.163+1.837\,k_{\mathrm{Na}}/k_0},
 \qquad
 k_{\mathrm{Na}}=93-0.0581\,\theta+1.173\times10^{-5}\theta^2,
 \quad
 \theta=T-273.15
+
 $$
 
 $$
+
 P=s_P(B)\left[0.4\,\phi+0.13\,(1-\phi)\right],
 \qquad
 s_P=\min\left(\frac{B}{0.01},1\right),
@@ -406,6 +495,7 @@ s_P=\min\left(\frac{B}{0.01},1\right),
 P_{\mathrm{Na}}=P_{\mathrm{Na}}^{\mathrm{target}}\min\left(\max\left(\frac{B-0.01}{0.005},0\right),1\right),
 \qquad
 \dot q=\frac{\mathrm{LHGR}\,(1-B)}{\pi r_0^2}
+
 $$
 
 | Item | Value | Source |
@@ -422,7 +512,7 @@ $$
 | --- | --- | --- | --- |
 | α/β switch, Eqs. 3–4 | same inversion as Hirschhorn | Fig. 3a: β inside ($T>935$ K), α outside | as Part 1 |
 | $g(\phi)$, Eq. 8 | $\phi^2(1-\phi^2)$, not a double well on $[0,1]$ | Hirschhorn Eq. 7 prints $\phi^2(1-\phi)^2$ | $\phi^2(1-\phi)^2$ |
-| Appendix A | "ln(T)" terms; A.3/A.4 set $G^{\alpha\text{-Zr}}=G^{\beta\text{-Zr}}$ equal to SGTE bcc Zr plus 5000 J/mol | SGTE uses $T\ln T$; with the printed $\ln T$ U-22.5Zr never becomes single-phase γ between 900 and 1000 K; the A.3/A.4 variant moves the phase boundaries by less than 0.01 | Appendix A of this plan, as in Part 1 |
+| Appendix A | logarithmic terms lack $T$; A.3 has constant 4474.461 and cubic coefficient $-9.792\times10^{-9}$; A.4 equates the two Zr functions | Official PURE5.1 uses distinct hcp and bcc Zr functions. Its bcc expression has constant −525.539 and cubic coefficient $-9.729\times10^{-9}$, so Jung's A.3 is not exactly bcc Zr plus 5000 J/mol. The coefficient/source audit is in this plan's Appendix A | retain the directly sourced SGTE expressions from Part 1; do not use Jung's appendix as the coefficient authority |
 | Sign convention, Eq. 1; γ heats of transport | as Hirschhorn; γ values not given | the Fig. 3b bathtub needs opposite signs in γ and β; Jung follows Hirschhorn's "equations and optimized values" | as Part 1 |
 | Eq. 31 layout | "3$P_{\mathrm{Na}}$" stacked over "$(1-P)$" | the reading $3P_{\mathrm{Na}}/(1-P)$ gives the ≈ −20 K center shift of Fig. 6b for 50 % versus 5 % sodium; $3P_{\mathrm{Na}}(1-P)$ gives ≈ −13 K (hand estimate) | $3P_{\mathrm{Na}}/(1-P)$, with $P_{\mathrm{Na}}$ the infiltration level as a fraction |
 | Eqs. 34–35, $W_{\mathrm{Zr}}(c)$ | circular definition | Jung's own $k$ in Fig. 5c is 15–30 % higher than Eqs. 27–30 with the standard conversion (and than Kim's correlation): $P=0$ center 40 against ≈ 31 W/(m K) | standard conversion; expect the center ≈ 13 K above Jung's, so temperature criteria are stated as ratios |
@@ -499,6 +589,7 @@ Goal: test Wen's central claim on the common model. Hirschhorn and Jung enhance 
 Starting from the Step 2.4 Baseline, the two mobility modifiers are set back to 1 ($s_\beta=s_{D,\beta}=1$; the heat-of-transport modifiers stay), and the chemical mobility is multiplied by Wen's factor (Wen Eqs. 21, 23, 24):
 
 $$
+
 M_c^{I}=\xi(T)\,M_c,
 \qquad
 \xi(T)=1+\frac{C_v^r}{C_v^e(T)},
@@ -506,6 +597,7 @@ M_c^{I}=\xi(T)\,M_c,
 C_v^e=A_v\exp\left(-\frac{E_v^f}{k_BT}\right),
 \qquad
 E_v^f=1.20\ \mathrm{eV},\quad A_v=1,\quad C_v^r=7.04\times10^{-7}.
+
 $$
 
 The run uses the real irradiation time (284 EFPD for DP-81), not Part 2's fitted time, because the purpose is to see whether $\xi$ explains the kinetics without a fitted factor.
@@ -538,20 +630,20 @@ The run uses the real irradiation time (284 EFPD for DP-81), not Part 2's fitted
 
 ## 6. Data to Digitize
 
-Store one CSV per curve in `problem/uzr/data/`, with a header recording the paper, figure, axis units and an estimated reading error (WebPlotDigitizer or similar).
+Store each step's reference CSVs in that step's `reference/` directory. Keep paper/figure identification, axis calibration, units and reading uncertainty in comment headers or accompanying `methods.txt`/JSON files, preserving CSV column headers for the readers. Keep the source artwork and extraction code so the readings can be reproduced. Generated inputs, analysis scripts, results, plots and caches stay inside the step directory.
 
 | Paper | Figure or table | Curves | Used in |
 | --- | --- | --- | --- |
-| Hirschhorn 2019 | Fig. 2 | phase boundaries (simplified and Quaini) | 1.1 |
-| Li 2010 | Figs. 2, 3c–d, 5b | tracer diffusivities; $\widetilde D(c)$ at 1223 K; Muller's points and Li's curve | 1.2, 1.3 |
-| Hirschhorn 2020 | Fig. 1 or 2, Fig. 7; Table 1 | experimental $c(x)$; DICTRA-γ curve; response values (no digitizing) | 1.4 |
-| Hirschhorn 2019 | Fig. 3 | $T(r)$, $\phi$, $\eta_\alpha$, $\eta_\beta$, Zr | 1.5–1.7 |
-| Hirschhorn 2019 | Figs. 4, 6, 7 | DP-81 final and intermediate profiles; center $T$ and Zr per burnup; $\widetilde D_\gamma$, $\widetilde Q_\gamma^*$ | 1.2, 1.7, 1.8 |
+| Hirschhorn 2019 | Fig. 2 | phase boundaries (simplified and Quaini), optional supporting comparison | optional in 1.1 |
+| Li 2010 | Figs. 2a,c; 5b | two tracer values at 1100 K for 1.2; Muller's points and Li's curve for 1.3; Fig. 3c–d only if investigating the diffusivity offset | 1.2, 1.3 |
+| Hirschhorn 2020 | Fig. 7; Table 1; Fig. 2 tie-line interpretation | Fitted-mobility and DICTRA-γ calculation curves; Table 1 experimental and simulated response values transcribed directly | 1.4, implemented |
+| Hirschhorn 2019 | Fig. 3 | Original temperature pixels, quartic reconstruction, $\phi$, $\eta_\alpha$, $\eta_\beta$ and four phase targets; Zr extraction remains for later steps | 1.5 implemented; 1.6–1.7 planned |
+| Hirschhorn 2019 | Figs. 4, 6, 7 | DP-81 final and intermediate profiles; center $T$ and Zr per burnup; optimized $\widetilde D_\gamma$, $\widetilde Q_\gamma^*$ | 1.7, 1.8 |
 | Hirschhorn 2019 | Figs. 4, 5 | DP-81 and DP-11 PIE points | 1.8, 1.9, 3.1, 3.2 |
 | Jung 2025 | Figs. 3b, 5a–d, 6a–d, 4 | $c$, $T$, $k$, $\phi$ for all cases; DP-81 and DP-11 PIE points | 2.1–2.5, 3.1 |
 | Wen 2022 | Fig. 3 | $c(r)$, $\phi(r)$ with irradiation enhancement | 3.1 |
 
-`scripts/compare.py` reads an Exodus file and the matching CSV files, samples the simulation at the key points of the step and prints the key-data table (paper value, simulation value, tolerance, pass/fail) for the step `README.md`. `scripts/matano.py` performs the Boltzmann–Matano analysis of Steps 1.3–1.4.
+Each step's analysis script reads its profile CSV or Exodus output and matching reference CSVs, and produces the key-data table (paper value, simulation value, tolerance, pass/fail) for `ReadMe.md`. Steps 1.3 and 1.4 implement their respective Boltzmann–Matano analyses; Step 1.4 additionally applies the paper's phase-specific effective-diffusivity averaging and excludes the diffuse interface. Source-curve readings are identified separately from experimental measurements.
 
 ---
 
@@ -571,7 +663,7 @@ Papers (in `palm/doc/`):
 | `paper_Wen_2022` | Wen, Liu, Yun, Qian, Front. Mater. 9 (2022) 950785 | Part 3 |
 | `paper_Mohanty_2011` | Mohanty, Bush, Okuniewski, Sohn, J. Nucl. Mater. 414 (2011) 211–216 | source of the γ thermal-mobility form and heats of transport; not reproduced |
 
-Not in `palm/doc/`: Dinsdale, Calphad 15 (1991) 317 (SGTE unary data; the functions used are listed in Appendix A) and Hofman et al., J. Nucl. Mater. 227 (1996) 277 (DP-81 and DP-11 PIE, cited through Hirschhorn and Jung).
+The original Dinsdale article, Calphad 15 (1991) 317–425, and Hofman et al., J. Nucl. Mater. 227 (1996) 277, are not stored in `palm/doc/`. Appendix A's immediate numerical source is the official Thermo-Calc PURE5 archive, downloaded and retained in `doc/unary_audit/`; it identifies itself as PURE5.1 (June 2010). Hofman's PIE data remain cited through Hirschhorn and Jung.
 
 Code:
 
@@ -585,15 +677,35 @@ Not covered by this plan: two-dimensional $r$–$z$ geometry, U–Pu–Zr, and a
 
 ## Appendix A: SGTE Unary Functions Used (J/mol)
 
-| Function | Phase | Range (K) | Expression |
-| --- | --- | --- | --- |
-| $G^{\alpha\text{-U}}$ (GHSERUU) | orthorhombic α-U | 298.15–955 | $-8407.734+130.955151T-26.9182\,T\ln T+1.25156\times10^{-3}T^2-4.42605\times10^{-6}T^3+38568/T$ |
-| | | 955–3000 | $-22521.8+292.121093T-48.66\,T\ln T$ |
-| $G^{\beta\text{-U}}$ (GTETUU) | tetragonal β-U | 298.15–941.5 | $-5156.136+106.976316T-22.841\,T\ln T-1.084475\times10^{-2}T^2+2.7889\times10^{-8}T^3+81944/T$ |
-| | | 941.5–3000 | $-14327.309+244.16802T-42.9278\,T\ln T$ |
-| $G^{\gamma\text{-U}}$ (GBCCUU) | bcc γ-U | 298.15–1049 | $-752.767+131.5381T-27.5152\,T\ln T-8.35595\times10^{-3}T^2+9.67907\times10^{-7}T^3+204611/T$ |
-| | | 1049–3000 | $-4698.365+202.685635T-38.2836\,T\ln T$ |
-| $G^{\alpha\text{-Zr}}$ (GHSERZR) | hcp α-Zr | 130–2128 | $-7827.595+125.64905T-24.1618\,T\ln T-4.37791\times10^{-3}T^2+34971/T$ |
-| $G^{\beta\text{-Zr}}$ (GBCCZR) | bcc β-Zr | 130–2128 | $-525.539+124.9457T-25.607406\,T\ln T-3.40084\times10^{-4}T^2-9.729\times10^{-9}T^3+25233/T-7.6143\times10^{-11}T^4$ |
+These are pure-element Gibbs energies relative to the same element's standard-element-reference enthalpy at 298.15 K, not relative to the stable phase's Gibbs energy at the current temperature. Here $T$ is the numerical temperature in kelvin and $\ln$ denotes the natural logarithm. The intervals below are polynomial definition intervals, including metastable extensions; they are not phase-stability intervals. Quaini explicitly adopts this SGTE/HSER convention in §4.1, p. 112. [Source: Quaini 2018](paper_Quaini_2018#page=9).
 
-Checks that a transcription must pass, and that these expressions pass: $G^{\beta\text{-U}}=G^{\alpha\text{-U}}$ at 941.5 K and $G^{\beta\text{-U}}=G^{\gamma\text{-U}}$ at 1049 K (pure-U transitions); $G^{\beta\text{-Zr}}=G^{\alpha\text{-Zr}}$ at 1139 K (pure-Zr transition); each two-range function is continuous at its break. Within 900–1020 K the two α-U ranges differ by less than 1 J/mol, so the low range printed in Jung's appendix can be used throughout.
+**Immediate numerical source:** the official [Thermo-Calc PURE5 download][A-download], retrieved 2026-10-28. The archive's `linux/PURE5/PURE5setup.TDB` identifies the release as **PURE5.1, June 2010**, based on SGTE unary v5.0 (2 June 2009). The underlying bibliographic reference is [Dinsdale (1991)][A-Dinsdale]. These coefficients have been checked against the downloaded database, not against an uninspected copy of the original 1991 tables. The final column identifies the exact entry after each expression.
+
+| Function | Phase | Definition interval (K) | Expression | Direct source in the downloaded archive |
+| --- | --- | --- | --- | --- |
+| $G^{\alpha\text{-U}}$ (`GHSERUU`) | orthorhombic alpha-U | $298.15\le T<955$ | $-8407.734+130.955151T-26.9182\,T\ln T+1.25156\times10^{-3}T^2-4.42605\times10^{-6}T^3+38568/T$ | [A-F], `FUNCT GHSERUU`, lines 1959–1960 |
+| | | $955\le T\le3000$ | $-22521.8+292.121093T-48.66\,T\ln T$ | [A-F], `FUNCT GHSERUU`, line 1961 |
+| $G^{\beta\text{-U}}$ (`GTETUU` in Quaini) | tetragonal beta-U | $298.15\le T<941.5$ | $-5156.136+106.976316T-22.841\,T\ln T-1.084475\times10^{-2}T^2+2.7889\times10^{-8}T^3+81944/T$ | [A-P], `PARAM G(TETRAGONAL_U,U)`, lines 2390–2391 |
+| | | $941.5\le T\le3000$ | $-14327.309+244.16802T-42.9278\,T\ln T$ | [A-P], `PARAM G(TETRAGONAL_U,U)`, line 2392 |
+| $G^{\gamma\text{-U}}$ (`GBCCUU`) | bcc gamma-U | $298.15\le T<1049$ | $-752.767+131.5381T-27.5152\,T\ln T-8.35595\times10^{-3}T^2+9.67907\times10^{-7}T^3+204611/T$ | [A-F], `FUNCT GBCCUU`, lines 1967–1968 |
+| | | $1049\le T\le3000$ | $-4698.365+202.685635T-38.2836\,T\ln T$ | [A-F], `FUNCT GBCCUU`, line 1969 |
+| $G^{\alpha\text{-Zr}}$ (`GHSERZR`) | hcp alpha-Zr | $130\le T<2128$ | $-7827.595+125.64905T-24.1618\,T\ln T-4.37791\times10^{-3}T^2+34971/T$ | [A-F], `FUNCT GHSERZR`, lines 2100–2101 |
+| $G^{\beta\text{-Zr}}$ (`GBCCZR`) | bcc beta-Zr | $298.15\le T<2128$ | $-525.539+124.9457T-25.607406\,T\ln T-3.40084\times10^{-4}T^2-9.729\times10^{-9}T^3+25233/T-7.6143\times10^{-11}T^4$ | [A-F], `FUNCT GBCCZR`, lines 2111–2113 |
+
+[A-F]: unary_audit/PURE5funct_SEQ.TDB "Official PURE5.1 function definitions, Linux archive member"
+[A-P]: unary_audit/PURE5param.TDB "Official PURE5.1 phase parameter definitions, Linux archive member"
+[A-download]: https://thermocalc.com/wp-content/uploads/Documentation/Databases/pure5.zip
+[A-Dinsdale]: https://doi.org/10.1016/0364-5916(91)90030-N
+
+The archive stores beta-U directly as a phase parameter; `GTETUU` is the name used by Quaini, Appendix D, p. 124, rather than a `FUNCT` entry in this particular archive. The Zr functions have additional branches above 2128 K, omitted because the current implementation is restricted to $298.15\le T<2128$. Do not extrapolate the listed Zr polynomials above their upper limit. Sources: [A-F], [A-P], [Quaini 2018, Appendix D](paper_Quaini_2018#page=21).
+
+**Audit findings and corrections (2026-10-28):**
+
+- All eight polynomial expressions match the official database; no coefficient in the table or completed-step material code required changing. The bcc-Zr lower limit was corrected from 130 K to **298.15 K** to match this archive. The hcp-Zr lower limit remains 130 K.
+- **941.5 K is a beta-U polynomial breakpoint, not an exact alpha/beta equilibrium temperature.** At 941.5 K, $G^{\beta\text{-U}}-G^{\alpha\text{-U}}=1.55559\,\mathrm{J/mol}$. Solving for equal energies gives approximately **942.025 K** for alpha/beta U, **1048.987 K** for beta/gamma U and **1138.997 K** for alpha/beta Zr. The previous exact-equality claim was incorrect.
+- The piecewise U functions are continuous to coefficient-rounding precision: absolute jumps are 0.000179, 0.000561 and 0.000517 J/mol for alpha, beta and gamma, respectively. Continuity is a useful check, not a substitute for source verification.
+- The previous claim that the alpha-U branches differ by less than 1 J/mol over 900–1020 K was incorrect. Their maximum difference is approximately **2.290 J/mol at 1020 K**. Use the stated branch change at 955 K; do not extend the low-temperature branch on the basis of that claim.
+
+These numerical checks are reproducible with `conda run --no-capture-output -n moose python -B doc/unary_audit/check_unary.py` from the PALM root. The [audit results](unary_audit/audit_results.json) include all three energy crossings, branch jumps and source-file SHA-256 hashes. The [56 comparisons](unary_audit/coefficient_checks.csv) check Appendix A and the Step 1.1 Python/MOOSE expressions against direct evaluation of the downloaded database; all pass. No simulation result or fitted parameter was changed by this audit.
+
+**Why Jung's appendix is not the coefficient source:** its printed Eqs. A.1–A.3 omit the multiplying $T$ in the logarithmic term; A.3 prints 4474.461 rather than the bcc value −525.539 and $-9.792\times10^{-9}T^3$ rather than $-9.729\times10^{-9}T^3$; A.4 equates hcp and bcc Zr energies, whereas SGTE gives distinct functions. Thus the bcc cubic coefficient already used here is correct, and Jung's A.3 is not exactly the SGTE bcc expression plus 5000 J/mol. Jung also labels the Dinsdale reference as 2020, but the cited DOI and SGTE's bibliography identify the article as **1991**. [Sources: Jung 2025, appendix and references, p. 9](paper_Jung_2025#page=9), [official SGTE database page](https://www.sgte.net/en/free-pure-elements-database), [A-F].

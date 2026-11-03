@@ -1,0 +1,13 @@
+I rechecked and updated Appendix A in Plan.md (doc/Plan.md:627), adding the exact source file, database entry and line numbers after every expression.
+
+The underlying reference is Dinsdale’s SGTE compilation (1991). I verified the coefficients directly against the official Thermo-Calc PURE5.1 archive, June 2010. Official database download (https://thermocalc.com/wp-content/uploads/Documentation/Databases/pure5.zip).
+
+The polynomial coefficients match, but I corrected three errors in the accompanying statements:
+
+- bcc Zr: this database’s lower limit is 298.15 K, rather than 130 K.
+- α/β uranium equilibrium: the calculated crossing is approximately 942.025 K. The previously quoted 941.5 K is a polynomial breakpoint.
+- α-U branch difference: the maximum over 900–1020 K is 2.290 J/mol, contradicting the previous “less than 1 J/mol” claim.
+
+I also documented Jung’s discrepancies, including missing temperature factors in logarithmic terms and 9.792 versus SGTE’s correct 9.729 cubic coefficient.
+
+All 56 source comparisons pass. No simulation coefficients required modification; the source files and reproducible audit are retained in doc/unary_audit/.
