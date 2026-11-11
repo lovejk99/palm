@@ -1,10 +1,12 @@
 """Reject incomplete or mismatched output and ignore unrelated old profiles."""
 from pathlib import Path
 import tempfile
+import sys
 import unittest
 from unittest.mock import patch
 
 import numpy as np
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
 import analyze
 
 

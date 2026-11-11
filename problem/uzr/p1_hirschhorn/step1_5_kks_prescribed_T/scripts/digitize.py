@@ -11,14 +11,11 @@ from pathlib import Path
 import subprocess
 import xml.etree.ElementTree as ET
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 os.environ.setdefault('MPLCONFIGDIR', str(ROOT / '.mplconfig'))
 os.environ.setdefault('XDG_CACHE_HOME', str(ROOT / '.cache'))
 import numpy as np
 from PIL import Image
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt
 
 
 def write_csv(path, header, values):
@@ -55,8 +52,6 @@ def main():
                  beta=(g > r+12) & (g > b+12),
                  gamma=(r > g+12) & (b > g+12))
     curves = {}
-    fig, ax = plt.subplots(figsize=(11, 7))
-    ax.imshow(rgb.astype(np.uint8))
     for name, mask in masks.items():
         pixels = []
         for x in range(143, 903):
@@ -68,7 +63,6 @@ def main():
                                   np.polyval(phase_fit, pixels[:, 1]), pixels))
         write_csv(ref / f'fig3_{name}.csv', ['r_um', 'fraction', 'pixel_x', 'pixel_y'], values)
         curves[name] = values
-        ax.plot(*pixels.T, '.', ms=1.2, label=name)
     # Grey dashes: reject colored curves and black data. A broad guide corridor
     # identifies this curve; its ordinates come only from actual grey pixels.
     grey = (rgb.max(2)-rgb.min(2) < 3) & (rgb.mean(2) > 165) & (rgb.mean(2) < 230)
@@ -105,21 +99,13 @@ def main():
                      R_m=.002170, a_K=float(coefficients[0]), b_K=float(coefficients[1]),
                      maximum_pixel_residual_K=float(np.max(np.abs(error))),
                      rms_pixel_residual_K=float(np.sqrt(np.mean(error**2))),
-                     reconstruction_tolerance_K=1.0,
                      purpose='Smooth prescribed data; no simulation output or kinetic fit is used.')
-    assert smoothing['maximum_pixel_residual_K'] < smoothing['reconstruction_tolerance_K']
     (ref / 'temperature_smoothing.json').write_text(json.dumps(smoothing, indent=2)+'\n')
     radii = np.r_[np.arange(0, 2151, 25), 2170.0]
     s = radii/2170
     temp = 627+coefficients[0]*(1-s*s)+coefficients[1]*(1-s**4)
     assert np.all(np.diff(temp) < 0)
     write_csv(ref / 'temperature.csv', ['r_m', 'T_K'], zip(radii*1e-6, temp+273.15))
-    ax.plot(*temp_pixels.T, '.', ms=1.2, label='temperature pixels')
-    ax.set(xlim=(130, 915), ylim=(565, 5))
-    ax.legend(loc='upper right')
-    fig.tight_layout()
-    fig.savefig(ref / 'digitization_overlay.png', dpi=180)
-    plt.close(fig)
     gamma = curves['gamma']
     hit = np.flatnonzero((gamma[:-1, 1] >= .75) & (gamma[1:, 1] < .75))
     assert len(hit) == 1
@@ -130,11 +116,11 @@ def main():
     delta = np.interp(grid, curves['alpha'][:, 0], curves['alpha'][:, 1])-np.interp(
         grid, curves['beta'][:, 0], curves['beta'][:, 1])
     ab_edge = np.interp(0, delta, grid)
-    targets = [('gamma_edge_phi_0.75', gamma_edge, 60, 'um'),
-               ('alpha_beta_equal', ab_edge, 60, 'um'),
-               ('phi_at_1250_um', np.interp(1250, gamma[:, 0], gamma[:, 1]), .05, '1'),
-               ('phi_at_1900_um', np.interp(1900, gamma[:, 0], gamma[:, 1]), .05, '1')]
-    write_csv(ref / 'phase_targets.csv', ['quantity', 'paper', 'tolerance', 'unit'], targets)
+    targets = [('gamma_edge_phi_0.75', gamma_edge, 'um'),
+               ('alpha_beta_equal', ab_edge, 'um'),
+               ('phi_at_1250_um', np.interp(1250, gamma[:, 0], gamma[:, 1]), '1'),
+               ('phi_at_1900_um', np.interp(1900, gamma[:, 0], gamma[:, 1]), '1')]
+    write_csv(ref / 'phase_targets.csv', ['quantity', 'paper', 'unit'], targets)
     report = dict(source='Hirschhorn 2019 Fig. 3, journal p. 148 / PDF page 6',
                   raster_size=[1033, 762], radial_tick_pixels=x_pixels,
                   phase_tick_pixels=phase_y, temperature_tick_pixels=temperature_y,

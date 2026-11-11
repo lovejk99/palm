@@ -33,9 +33,25 @@ coordinate and value columns are retained in muller_fig5b.csv. The black
 published calculation is extracted separately for plotting, never substituted
 for measurements. Neither extraction reads model results or material values.
 The three targets use linear interpolation between adjacent bracketing symbols.
-Reading uncertainties of 10 um and 0.01 atom fraction are conservative figure
-reading estimates, not errors reported by Muller. They are recorded separately
-and do not enlarge the plan's comparison tolerances.
+Reading uncertainties of 10 um and 0.01 atom fraction are figure-reading
+estimates, not errors reported by Muller. They do not provide a complete
+uncertainty for an interpolated crossing, which also depends on the local
+slope, composition-reading error and interpolation between measured symbols.
+No experimental acceptance threshold is inferred from these estimates.
+
+Correction of the earlier acceptance labels (2026-11-06)
+-------------------------------------------------------
+The former reference file mixed extracted positions with agent-selected
+planning thresholds: 25% of absolute reference position at U=0.1 and 0.8,
+and 10 um at U=0.5. These gave limits 46.24, 10.00 and 69.96 um and hence
+the labels PASS, FAIL, PASS for errors 39.84, 14.52 and 60.23 um.
+The arithmetic was correct, but the thresholds had no documented experimental
+or application-accuracy basis. They cannot justify scientific acceptance.
+The source CSV now omits the tolerance column. Analysis reports signed and
+absolute position errors plus absolute error divided by the common measured
+0.1-to-0.8 width (464.80 um). The resulting percentages are 8.57%, 3.12% and
+12.96%; these are descriptive errors, not replacement pass/fail thresholds.
+The prior files are retained in results/archive_tolerances_2026_11_06/.
 
 Numerical model and checks
 --------------------------
@@ -67,9 +83,11 @@ evaluations, with all imports configured to suppress external bytecode files.
 
 Status
 ------
-Numerical checks pass. Two of three experimental position checks pass.
-The U=0.5 crossing differs by 14.52 um against the unchanged 10 um tolerance;
-it is not the definition of the Matano plane. No alignment or fitting is used.
+Numerical checks pass. Experimental acceptance is not established because a
+justified acceptance criterion is pending. The U=0.5 crossing differs by
+14.52 um and is the closest of the three selected crossings; the other
+errors are 39.84 and 60.23 um. The U=0.5 crossing is not the definition of
+the Matano plane. No alignment or fitting is used.
 Quaini energy plus Li mobility produces a 364.74 um 10-80% width versus
 464.80 um in the measurements. The squared width ratio 0.616 is only an
 approximate overall diffusivity scale, not a replacement for D(c).

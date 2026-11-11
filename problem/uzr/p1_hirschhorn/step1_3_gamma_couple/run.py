@@ -14,6 +14,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check-resolution", action="store_true",
                         help="Also halve the mesh spacing and maximum time step")
+    parser.add_argument('--exploratory', action='store_true',
+                        help='Plot the chosen end_time against the 120-h paper reference')
     args = parser.parse_args()
     if Path(os.environ.get("CONDA_PREFIX", "")).name != "moose":
         raise SystemExit("Use conda run --no-capture-output -n moose python -B run.py")
@@ -37,9 +39,10 @@ def main():
     # The shipped digitization is fixed reference data; it is not regenerated
     # from model predictions. digitize.py can recreate it from the source SVG.
     from analyze import main as analyze
-    passed = analyze()
+    passed = analyze(exploratory=args.exploratory)
     if not passed:
-        print("Simulation finished, but validation has unmet criteria; see results/summary.json.")
+        print("Simulation finished; overall validation is not established. "
+              "See numerical_checks_passed and paper_validation_status in results/summary.json.")
         raise SystemExit(1)
 
 

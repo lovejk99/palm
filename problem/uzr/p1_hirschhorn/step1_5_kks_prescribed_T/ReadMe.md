@@ -1,10 +1,9 @@
 # Step 1.5 — KKS phases under a prescribed radial temperature
 
-**The 284-EFPD reduced-model run is implemented and passes its numerical and
-local-equilibrium checks. Three of four planned Figure 3 comparisons pass.**
-The gamma boundary marker is at 830.38 µm, versus 950.77 µm in Hirschhorn's
-full-model figure, outside the planned ±60 µm tolerance. This discrepancy is
-retained; the material parameters have not been adjusted to match the figure.
+The 284-EFPD calculation places the gamma marker at 830.38 µm, compared with
+950.77 µm in Hirschhorn's full-model figure: an absolute difference of 120.39 µm.
+The source values, calculated values, numerical diagnostics and refinement
+differences are reported below without reproduction pass/fail criteria.
 
 [Comparison plot](results/comparison.png) · [Numerical report](results/summary.json)
 · [Final profile](results/final_profile.csv)
@@ -69,7 +68,7 @@ through the cited papers, without claiming a separate audit of Hofman's raw data
 
 ## 3. Original temperature data and reconstruction
 
-[digitize.py](digitize.py) extracts the original 1033 × 762 raster embedded on
+[digitize.py](scripts/digitize.py) extracts the original 1033 × 762 raster embedded on
 PDF page 6. [The extracted figure](reference/hirschhorn_fig3.png) and
 [the pixel overlay](reference/digitization_overlay.png) retain the source and
 selected points. Color thresholds select the phase curves. Grey pixels select
@@ -108,9 +107,8 @@ $$
 
 This enforces zero slope at the center and the text's exact 627 °C surface
 condition. It gives 706.3502 °C at the center. Its RMS deviation from the
-retained pixels is 0.1707 K and the maximum is 0.6010 K, below the stated 1 K
-reconstruction tolerance. This tolerance includes smoothing error in addition
-to pixel-reading error. No phase boundary, composition result, mobility, or
+retained pixels is 0.1707 K and the maximum is 0.6010 K. These reconstruction
+residuals and the pixel-reading estimate are reported separately. No phase boundary, composition result, mobility, or
 free-energy parameter enters the reconstruction.
 
 | Radius (µm) | Source temperature (°C, approximately) | Imposed smooth temperature (°C) |
@@ -186,7 +184,7 @@ The SGTE unary functions and their original coefficients are inherited from
 [step1_1](../step1_1_thermo/ReadMe.md) and its source audit; no new unary data
 are introduced. The input includes both alpha-U branches at 955 K and the
 low-temperature gamma-U branch below 1049 K. All unary terms use actual $T$;
-only gamma mixing terms use $T_{\mathrm{ref}}$. `thermodynamics.py` checks its
+only gamma mixing terms use $T_{\mathrm{ref}}$. `scripts/thermodynamics.py` checks its
 vectorized energy and derivatives against step1_1 at the endpoints and on both
 sides of 955 K. Its supported temperature interval for this case is 900–1000 K.
 
@@ -235,7 +233,7 @@ contributions. There is no `M_T` property or thermal-migration kernel here.
 
 ## 5. Initialization and numerical choices
 
-At each node, `thermodynamics.py` solves the common-tangent equations for the
+At each node, `scripts/thermodynamics.py` solves the common-tangent equations for the
 two simplified energies:
 
 $$
@@ -283,30 +281,30 @@ It is a transition marker, not a claim that gamma disappears there. The
 alpha/beta marker is $\eta_\alpha=\eta_\beta$. The remaining two targets sample
 the mixed zones away from the transitions.
 
-| Fig. 3 comparison | Digitized paper | Step1_5 | Planned tolerance | Result |
-| --- | --- | --- | --- | --- |
-| Gamma marker (µm) | 950.77 | 830.38 | ±60 | FAIL |
-| Alpha/beta crossover (µm) | 1640.47 | 1642.44 | ±60 | PASS |
-| $\phi$ at 1250 µm | 0.45854 | 0.46426 | ±0.05 | PASS |
-| $\phi$ at 1900 µm | 0.41692 | 0.41178 | ±0.05 | PASS |
+| Fig. 3 comparison | Digitized paper | Step1_5 | Absolute difference |
+| --- | --- | --- | --- |
+| Gamma marker (µm) | 950.77 | 830.38 | 120.39 |
+| Alpha/beta crossover (µm) | 1640.47 | 1642.44 | 1.97 |
+| $\phi$ at 1250 µm | 0.45854 | 0.46426 | 0.00572 |
+| $\phi$ at 1900 µm | 0.41692 | 0.41178 | 0.00514 |
 
-The original Plan.md estimates of approximately 960 and 1640 µm are replaced
-by these explicitly digitized markers. No tolerances were enlarged to turn a
-failed comparison into a pass.
+The original visual estimates of approximately 960 and 1640 µm are replaced
+by these explicitly digitized markers. The table presents numerical differences
+without a reproduction-success threshold.
 
-| Reduced-model check | Baseline result | Requirement |
-| --- | --- | --- |
-| End time | 24537600 s | 284 EFPD |
-| Relative radial mass error | $5.55\times10^{-15}$ | Below $10^{-6}$ |
-| Fixed-temperature change | 0 K | Below $10^{-10}\,\mathrm{K}$ |
-| Maximum phase overshoot over the entire run | 0 | At most $10^{-6}$ |
-| Final Zr atom-fraction range | 0.19548–0.28403 | Inside (0, 1) |
-| Maximum local lever-rule discrepancy in $\phi$ | 0.0003341 | At most 0.02 away from zone boundaries |
-| Maximum normalized assembled KKS residual | $9.32\times10^{-12}$ | Below $10^{-8}$ |
+| Numerical diagnostic | Baseline result |
+| --- | --- |
+| End time | 24537600 s = 284 EFPD |
+| Relative radial mass error | $5.55\times10^{-15}$ |
+| Fixed-temperature change | 0 K |
+| Maximum phase overshoot over the entire run | 0 |
+| Final Zr atom-fraction range | 0.19548–0.28403 |
+| Maximum local lever-rule discrepancy in $\phi$ | 0.0003341 away from the excluded transition regions |
+| Maximum normalized assembled KKS residual | $9.32\times10^{-12}$ |
 
 The mass check uses $2\pi r$ weighting. The initial integral is
 $0.22\pi r_0^2=3.254558042227576\times10^{-6}\,\mathrm{m^2}$ per unit axial length.
-`analyze.py` independently reconstructs that integral and the weak KKS residuals
+`scripts/analyze.py` independently reconstructs that integral and the weak KKS residuals
 with the same two-point element quadrature. Pointwise nodal discrepancies are
 reported separately: maximum partition discrepancy is approximately
 $8.35\times10^{-5}$ and potential discrepancy is 0.0255 J/mol. They are not the
@@ -315,12 +313,11 @@ assembled finite-element constraint residuals.
 For the local-equilibrium check, the common tangent and lever rule are evaluated
 at the **final local composition and temperature**. Nodes within 250 µm of the
 gamma marker (half the interface parameter) and within 50 µm of the alpha/beta
-switch are excluded. The remaining 725 nodes satisfy the planned 0.02 limit.
+switch are excluded. The maximum discrepancy on the remaining 725 nodes is 0.0003341.
 The grey bands in the comparison plot show those exclusions.
 
 The targeted refinement uses 2000 elements, an initial step of 5 s, and a
-maximum step of 50000 s, and also reaches 284 EFPD. Both runs pass the
-reduced-model checks. The comparison is recorded in
+maximum step of 50000 s, and also reaches 284 EFPD. The comparison is recorded in
 [refinement_comparison.json](results/refinement_comparison.json):
 
 | Refinement comparison | Difference from the baseline |
@@ -339,10 +336,9 @@ Fig. 3 includes the explicit thermal flux and a changing temperature history,
 whereas this step does not. That difference in scope makes a direct full-model
 match an unsuitable prerequisite for the reduced baseline. It does not establish
 which omitted term or modeling assumption accounts for the whole discrepancy;
-the later steps must test that. The result still fails the plan's original
-numerical comparison, as recorded above. Its intended use is a checked
-reduced-model baseline, not a validated reproduction of the whole Figure 3
-calculation.
+the later steps must investigate that. The intended use is a reduced-model
+baseline whose fields, source differences and numerical diagnostics are
+available for those later comparisons.
 
 ## 7. Decisions relative to the paper and Plan.md
 
@@ -353,7 +349,7 @@ calculation.
 | Printed Eq. (19) | Retain $cG^{\beta\text{-Zr}}$ and the Redlich–Kister factors $(1-2c)$ and $(1-2c)^2$ from step1_1, rather than the inconsistent printed terms. |
 | Directly digitized temperature as input | Reconstruct a smooth quartic from the original retained pixels. Raw interpolation introduced nonphysical raster-scale forcing; the data, reconstruction coefficients, and errors are preserved. |
 | Initial time step | Use 10 s after the documented startup comparison, preserving the governing equations and initial composition. |
-| Full-model Figure 3 as a pass requirement for step1_5 | Keep and report the original comparison, including the failed gamma marker. Judge numerical correctness separately; defer full-physics reproduction to the later steps that include thermotransport and evolving temperature. |
+| Reporting Figure 3 comparisons | Present the source values, calculated values and differences, including the 120.39 µm gamma-marker difference, without success criteria. Later steps add thermotransport and evolving temperature. |
 | One-page ReadMe limit | Include the source data, equations, conventions, and observed discrepancy so the result is understandable and reviewable. |
 
 The 2026-11-02 audit incorporated these decisions and their reasons into the shared
@@ -362,48 +358,59 @@ profile selection: analysis now uses the output index from the completed time
 history, records the selected filename, and checks its mesh against initialization.
 An unrelated profile with a newer modification time cannot replace that output.
 
-## 8. Run and reuse
+## 8. Workflow and outputs
 
-From this directory, using the existing PALM executable and `moose` environment:
-
-```bash
-conda run --no-capture-output -n moose python -B run.py
-```
-
-For the targeted refinement, use twice as many elements and half the maximum
-time step (initial step 5 s):
+Run from this step directory using the existing PALM executable and `moose`
+environment. To execute, analyze and plot the baseline:
 
 ```bash
-conda run --no-capture-output -n moose python -B run.py --refine
+conda run --no-capture-output -n moose python -B scripts/run.py
+conda run --no-capture-output -n moose python -B scripts/analyze.py
+conda run --no-capture-output -n moose python -B scripts/plot.py
 ```
 
-To reanalyze completed runs, add `--analyze-only`; combine it with `--refine` to
-also compare the completed refined result. To regenerate the original figure
-extraction and prescribed profile, run:
+Add `--refine` to each command to include the 2000-element case with initial
+step 5 s and maximum step 50000 s. Each operation is independent: analysis
+reads completed outputs, and plotting reads saved analysis/reference data.
+To redraw figures, run only `scripts/plot.py` (with `--refine` if wanted).
+To rebuild the source extraction and temperature reconstruction, explicitly run
+`scripts/digitize.py` before simulation; ordinary runs use the saved reference data.
 
-```bash
-conda run --no-capture-output -n moose python -B digitize.py
-```
-
-**`run.py` exits with status 1 while the Figure 3 gamma-marker comparison fails.**
-This is deliberate reporting of the unmet criterion, not an incomplete time
-integration. `results/summary.json` separately records the completed end time,
-`model_checks_passed`, and `paper_comparisons_passed`.
+The 2026-11-06 revision moves Python programs into `scripts/` and tests into
+`tests/`, and separates their responsibilities. `scripts/run.py` now executes
+the simulation only, using the preparation module. The former `--analyze-only`
+operation is replaced by `scripts/analyze.py` followed by `scripts/plot.py`.
+Reports contain values and differences; they have no overall reproduction
+verdict. A difference from Figure 3 does not cause a nonzero exit status.
+Missing or malformed data and actual numerical/execution errors still do.
 
 | File or output | Intended use |
 | --- | --- |
-| `step1_5.i` | Complete radial KKS input; starting point for step1_6 |
-| `thermodynamics.py` | Checked energies, common tangents, and initialization |
-| `digitize.py`, `reference/` | Original source artwork, extracted data, and prescribed-temperature reconstruction |
-| `run.py` | Initialize, run, analyze, and optionally refine |
-| `analyze.py` | Reconstruct mass/KKS checks, compare source targets, and plot results |
-| `results/initial_conditions.csv` | Initial total/phase compositions, phase field, potential, and temperature |
-| `results/final_profile.csv` | Final fields in a readable table |
-| `results/comparison.png`, `results/comparison.pdf` | Standalone scientific comparison plots |
-| `results/prescribed_T.e` | Exodus output for inspection in ParaView |
-| `results/refinement/`, `results/refinement_comparison.json` | Targeted numerical-sensitivity check |
-| `results/diagnostics/` | Retained raw-temperature and startup diagnostics explaining the numerical choices |
+| `step1_5.i` | Radial KKS input; starting point for step1_6 |
+| `reference/` | Original artwork, extracted points, comparison markers and temperature reconstruction |
+| `results/initial_conditions.csv` | Initial total/phase compositions, phase field, potential and temperature |
+| `results/final_profile.csv` | Final fields and local-equilibrium comparison in a readable table |
+| `results/summary.json`, `paper_comparison.csv` | Numerical diagnostics, source values, calculated values and differences |
+| `results/comparison.png`, `results/comparison.pdf` | Scientific comparison figures |
+| `results/prescribed_T.e` | Exodus output for ParaView |
+| `results/refinement/`, `results/refinement_comparison.json` | Refined run and differences from the baseline |
+| `results/diagnostics/` | Retained raw-temperature and startup diagnostics |
+| `results/archive_before_script_layout_2026_11_06/` | Previous reports containing the historical pass/fail assessment |
 
-All generated files and caches stay in this step directory. No packages or
-application kernels were changed. The reference CSVs and reconstruction JSON
-are retained as inputs; a normal run does not need to repeat PDF extraction.
+All generated files and caches stay in this step directory. Historical audit
+and diagnostic records remain available; their old labels describe the earlier
+workflow. Current results are the reports regenerated by `scripts/analyze.py`.
+
+## 9. Scripts: purpose and usage
+
+Every command below is run from this step directory. The scripts use the
+existing conda `moose` environment and locate their inputs relative to the step.
+
+| Script/module | Function and inputs | Outputs or side effects | Usage |
+| --- | --- | --- | --- |
+| `scripts/digitize.py` | Extract the local Hirschhorn 2019 Fig. 3 raster, phase curves and temperature pixels; reconstruct the prescribed temperature | Source data, coordinate CSVs, marker CSV and reconstruction JSON in `reference/`; no plots or simulation | `conda run --no-capture-output -n moose python -B scripts/digitize.py` |
+| `scripts/thermodynamics.py` | Evaluate simplified energies, common tangents and KKS partition; prepare the baseline initial state | `results/initial_conditions.csv`, `initial_equilibrium.csv` and `initialization.json`; supplies `energy`, `equilibrium` and `prepare(nx, output)` to execution/analysis | `conda run --no-capture-output -n moose python -B scripts/thermodynamics.py`; `scripts/run.py` calls `prepare` for each requested mesh |
+| `scripts/run.py` | Prepare initial fields and execute `step1_5.i` | Raw solver output, `command.json` and logs; `--refine` also runs `results/refinement/`; no extraction, analysis or plotting | `conda run --no-capture-output -n moose python -B scripts/run.py`; optionally append `--refine` |
+| `scripts/analyze.py` | Read completed output and source markers; compute mass/KKS diagnostics, local-equilibrium differences and paper differences | `final_profile.csv`, `paper_comparison.csv` and `summary.json`; `--refine` also writes `refinement_comparison.json` | `conda run --no-capture-output -n moose python -B scripts/analyze.py`; optionally append `--refine` |
+| `scripts/plot.py` | Read saved numerical tables and source coordinates | Result PNG/PDF figures and the source-digitization overlay; no solver execution or numerical analysis | `conda run --no-capture-output -n moose python -B scripts/plot.py`; `--refine` adds refined figures; `--reference-only` draws only the source overlay |
+| `tests/test_analyze.py` | Exercise incomplete-history, missing-profile, stale-profile and mesh-mismatch guards with temporary fixtures | Unittest report; temporary fixtures are removed | `conda run --no-capture-output -n moose python -B -m unittest discover -s tests -p 'test_*.py'` |

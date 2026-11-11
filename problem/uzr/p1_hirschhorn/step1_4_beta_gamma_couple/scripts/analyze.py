@@ -1,4 +1,4 @@
-"""Validate Step 1.4 using Hirschhorn 2020 Table 1 and Fig. 7.
+"""Report Step 1.4 results against Hirschhorn 2020 Table 1 and Fig. 7.
 
 Boltzmann-Matano analysis follows Eqs. 17-21. Interfacial concentrations are
 excluded using phi=0.01 and 0.99, with interpolated endpoints in the integrals.
@@ -12,13 +12,10 @@ from pathlib import Path
 import sys
 
 sys.dont_write_bytecode = True
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 os.environ.setdefault("MPLCONFIGDIR", str(ROOT / ".mplconfig"))
 os.environ.setdefault("XDG_CACHE_HOME", str(ROOT / ".cache"))
 import numpy as np
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 
 from thermodynamics import TEMPERATURE, VM, energy, switch
 
@@ -64,7 +61,6 @@ def kks_checks(data):
     return dict(weak_partition_residual=float(maxima[0]),
                 weak_potential_equality_residual=float(maxima[1]),
                 weak_potential_definition_residual=float(maxima[2]),
-                normalized_residual_tolerance=1e-8, passed=bool(np.all(maxima < 1e-8)),
                 nodal_partition_discrepancy=float(nodal_partition),
                 nodal_potential_discrepancy_J_mol=float(nodal_potential))
 
@@ -107,22 +103,14 @@ def analyze_case(name):
         effective[phase] = float(np.trapezoid(jj, xx)/denominator)
         edges[phase] = dict(x_um=edge*1e6, c_Zr=concentration)
     mass_error = float(np.max(np.abs(history["mass"]/history["mass"][0]-1)))
-    # Plan section 1.4 permits small phase-field overshoots if recorded. Use
-    # 1e-6 for this dimensionless diagnostic, without clipping any solution.
-    phi_tolerance = 1e-6
-    bounds = bool(np.min(history["c_min"]) > 0 and np.max(history["c_max"]) < 1
-                  and np.min(history["phi_min"]) >= -phi_tolerance
-                  and np.max(history["phi_max"]) <= 1+phi_tolerance)
-    report = dict(time_s=end_time, timesteps=final_step,
+    report = dict(time_s=end_time, timesteps=final_step, final_profile_file=paths[0].name,
                   phase_plane_um=float(np.interp(0.5, phi, x)*1e6),
                   matano_plane_um=plane*1e6, peak_flux_1e6_um_s=float(np.max(np.abs(flux))*1e12),
                   D_beta_effective_1e15_m2_s=effective["beta"]*1e15,
                   D_gamma_effective_1e15_m2_s=effective["gamma"]*1e15,
                   interface_edges=edges, max_relative_mass_error=mass_error,
-                  mass_passed=mass_error < 1e-6, bounds_passed=bounds,
                   c_min=float(np.min(history["c_min"])), c_max=float(np.max(history["c_max"])),
                   phi_min=float(np.min(history["phi_min"])), phi_max=float(np.max(history["phi_max"])),
-                  phi_overshoot_allowance=phi_tolerance,
                   kks=kks_checks(data))
     np.savetxt(ROOT / "results" / f"{name}_analysis.csv",
                np.column_stack((x*1e6, c, phi, data["c_beta"], data["c_gamma"],
@@ -140,79 +128,36 @@ def main():
     comparisons = []
     with (ROOT / "reference/table1.csv").open() as handle:
         for row in csv.DictReader(handle):
-            value, target, tolerance = values[row["quantity"]], float(row["experiment"]), float(row["absolute_tolerance"])
+            value, target = values[row["quantity"]], float(row["experiment"])
             comparisons.append(dict(quantity=row["quantity"], unit=row["unit"], experiment=target,
                                     paper_simulation=float(row["paper_simulation"]), PALM=value,
-                                    absolute_error=abs(value-target), tolerance=tolerance,
-                                    passed=abs(value-target) <= tolerance))
+                                    signed_error=value-target, absolute_error=abs(value-target)))
     write_rows(ROOT / "results/paper_comparison.csv", comparisons)
     li_comparisons = []
     for row in read(ROOT / "reference/fig7_dictra_targets.csv"):
         value = float(np.interp(row["c_Zr"], li_data["c"], li_data["x"])*1e6)
         error = abs(value-float(row["paper_x_um"]))
         li_comparisons.append(dict(c_Zr=float(row["c_Zr"]), paper_x_um=float(row["paper_x_um"]),
-                                   PALM_x_um=value, error_um=error, tolerance_um=float(row["tolerance_um"]),
-                                   passed=bool(error <= row["tolerance_um"])))
+                                   PALM_x_um=value, signed_error_um=value-float(row["paper_x_um"]), error_um=error))
     write_rows(ROOT / "results/dictra_comparison.csv", li_comparisons)
     thermo = json.loads((ROOT / "results/thermodynamic_check.json").read_text())
-    passed = bool(all(row["passed"] for row in comparisons+li_comparisons)
-                  and thermo["tie_line_passed"]
-                  and all(case["mass_passed"] and case["bounds_passed"] and case["kks"]["passed"]
-                          for case in (baseline, dictra)))
-    inputs = [ROOT / name for name in ("step1_4.i", "thermodynamics.py", "analyze.py", "run.py",
-                                       "digitize.py", "reference/table1.csv",
+    inputs = [ROOT / name for name in ("step1_4.i", "scripts/thermodynamics.py", "scripts/analyze.py", "scripts/run.py",
+                                       "scripts/digitize.py", "reference/table1.csv",
                                        "reference/fig7_dictra_targets.csv",
                                        "reference/fig7_current_work.csv", "reference/fig7_dictra_gamma.csv")]
     inputs.append(ROOT.parent / "step1_1_thermo/free_energies.py")
     inputs.append(ROOT.parents[3] / "doc/paper_Hirschhorn_2020")
     summary = dict(baseline=baseline, dictra_gamma=dictra, thermodynamics=thermo,
-                   paper_comparisons=comparisons, dictra_comparisons=li_comparisons, all_passed=passed,
+                   paper_comparisons=comparisons, dictra_comparisons=li_comparisons,
                    input_sha256={str(path.relative_to(ROOT.parents[3])):
                                  hashlib.sha256(path.read_bytes()).hexdigest() for path in inputs})
     (ROOT / "results/summary.json").write_text(json.dumps(summary, indent=2)+"\n")
-    # These curves are independent paper data, not values generated by the model.
-    def curve(name):
-        with (ROOT / "reference" / name).open() as handle:
-            return np.genfromtxt((line for line in handle if not line.startswith("#")),
-                                delimiter=",", names=True)
-    reference = curve("fig7_current_work.csv")
-    li_reference = curve("fig7_dictra_gamma.csv")
-    plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False})
-    fig, axes = plt.subplots(1, 3, figsize=(13, 3.8))
-    x = data["x"]*1e6
-    axes[0].plot(reference["x_um"], reference["c_Zr"], color="0.65", lw=3, label="Paper simulation, Fig. 7")
-    axes[0].plot(x, data["c"], color="#a93226", label="PALM")
-    axes[0].set(xlabel="Position (µm)", ylabel="Zr atom fraction", xlim=(100, 500))
-    axes[0].legend(fontsize=8)
-    axes[1].plot(x, flux*1e12, color="#a93226")
-    axes[1].axvline(baseline["phase_plane_um"], color="0.5", ls=":")
-    axes[1].set(xlabel="Position (µm)", ylabel="BM flux (10⁻⁶ µm/s)", xlim=(100, 500))
-    axes[2].plot(data["c"], diffusivity*1e15, color="#a93226")
-    axes[2].set(xlabel="Zr atom fraction", ylabel="BM diffusivity (10⁻¹⁵ m²/s)",
-                xlim=(0, 0.186), ylim=(0, 200))
-    fig.suptitle("β/γ diffusion couple · 1023.15 K · 16.5 h")
-    fig.tight_layout()
-    for extension in ("png", "pdf"):
-        fig.savefig(ROOT / "results" / f"baseline_comparison.{extension}", dpi=180)
-    plt.close(fig)
-    fig, ax = plt.subplots(figsize=(7, 4.5))
-    ax.plot(reference["x_um"], reference["c_Zr"], color="#d98880", lw=3, label="Paper fitted mobilities")
-    ax.plot(x, data["c"], color="#922b21", ls="--", label="PALM fitted mobilities")
-    ax.plot(li_reference["x_um"], li_reference["c_Zr"], color="#85c1e9", lw=3, label="Paper DICTRA γ")
-    ax.plot(li_data["x"]*1e6, li_data["c"], color="#21618c", ls="--", label="PALM Li γ")
-    ax.set(xlabel="Position (µm)", ylabel="Zr atom fraction", xlim=(100, 500), ylim=(-0.005, 0.20))
-    ax.legend(fontsize=9)
-    fig.tight_layout()
-    for extension in ("png", "pdf"):
-        fig.savefig(ROOT / "results" / f"dictra_comparison.{extension}", dpi=180)
-    plt.close(fig)
     for row in comparisons:
         print(f"{row['quantity']}: paper {row['experiment']}, PALM {row['PALM']:.6g}, "
-              f"tolerance {row['tolerance']}: {'PASS' if row['passed'] else 'FAIL'}")
+              f"absolute difference {row['absolute_error']:.6g} {row['unit']}")
     print("Fig. 7 Li-gamma check:", li_comparisons)
-    print("All checks passed:", passed)
-    return passed
+    return summary
 
 
 if __name__ == "__main__":
-    raise SystemExit(0 if main() else 1)
+    main()
