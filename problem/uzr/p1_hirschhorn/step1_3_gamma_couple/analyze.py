@@ -1,5 +1,6 @@
 """Compare the final gamma couple with Li Fig. 5b and recover its diffusivity."""
 
+import argparse
 import csv
 import json
 import os
@@ -54,14 +55,35 @@ def matano(x, uranium, time):
 PAPER_TIME_S = 432000.0
 
 
-def main():
+def compare_positions(targets, x_m, uranium):
+    """Report errors on a common length scale without an unsupported pass/fail.
+
+    targets contains the ordered 0.1, 0.5, 0.8 crossings. The experimental
+    0.1-to-0.8 width is invariant under a common shift of the coordinate origin.
+    """
+    width = float(targets['paper_x_um'][-1]-targets['paper_x_um'][0])
+    if width <= 0:
+        raise ValueError('Reference crossing width must be positive')
+    comparisons = []
+    for target in targets:
+        simulated = float(np.interp(target['x_U'], uranium, x_m)*1e6)
+        signed_error = simulated-float(target['paper_x_um'])
+        comparisons.append(dict(x_U=float(target['x_U']),
+                                paper_x_um=float(target['paper_x_um']),
+                                moose_x_um=simulated, signed_error_um=signed_error,
+                                error_um=abs(signed_error),
+                                error_percent_paper_width=100*abs(signed_error)/width))
+    return comparisons
+
+
+def main(exploratory=False):
     history = load_csv(ROOT / "results/gamma_couple.csv")
     time = float(history["time"][-1])
     hours = time/3600.0
     paper_time = np.isclose(time, PAPER_TIME_S, atol=1e-6, rtol=0)
-    if not paper_time:
+    if not paper_time and not exploratory:
         raise RuntimeError(f"Paper validation requires 120 h (432000 s), found {hours:.4g} h. "
-                           "Other durations are exploratory runs, not Li Fig. 5b validation.")
+                           "Use --exploratory to plot another duration against the 120-h reference.")
     # In this MOOSE version FINAL samples after incrementing the step counter;
     # the suffix equals the number of history rows, including the initial row.
     profile = ROOT / "results" / f"gamma_couple_profile_{len(history):04d}.csv"
@@ -77,15 +99,7 @@ def main():
     mass_error = float(np.max(np.abs(history["mass"]/history["mass"][0]-1)))
     bounds_ok = bool(np.all((history["c_min"] > 0) & (history["c_max"] < 1)))
     key = load_csv(ROOT / "reference/key_positions.csv")
-    comparisons = []
-    for target in key:
-        simulated = float(np.interp(target["x_U"], uranium, x)*1e6)
-        error = abs(simulated-float(target["paper_x_um"]))
-        comparisons.append(dict(x_U=float(target["x_U"]),
-                                paper_x_um=float(target["paper_x_um"]),
-                                moose_x_um=simulated, error_um=error,
-                                tolerance_um=float(target["tolerance_um"]),
-                                passed=bool(error <= target["tolerance_um"])))
+    comparisons = compare_positions(key, x, uranium)
     save_csv("paper_comparison.csv", comparisons)
     plane, recovered = matano(x, uranium, time)
     curvature = free_energy("original_gamma", c, 1223)[2]
@@ -107,21 +121,37 @@ def main():
     computed_width = comparisons[2]["moose_x_um"]-comparisons[0]["moose_x_um"]
     summary = dict(
         time_s=time, paper_time_s=PAPER_TIME_S, paper_time_passed=bool(paper_time),
+        exploratory=bool(exploratory),
         final_profile_file=profile.name, timesteps=len(history)-1,
         max_relative_mass_error=mass_error, mass_passed=mass_error < 1e-6,
         minimum_c=float(history["c_min"].min()), maximum_c=float(history["c_max"].max()),
         bounds_passed=bounds_ok, matano_plane_um=float(plane*1e6),
         matano_composition_range=[0.2, 0.9], matano_max_relative_error=bm_error,
         matano_passed=bm_error <= 0.1,
-        paper_positions_passed=sum(row["passed"] for row in comparisons),
         paper_positions_total=len(comparisons),
+        paper_position_max_error_um=max(row['error_um'] for row in comparisons),
+        paper_position_errors_percent_width=[row['error_percent_paper_width'] for row in comparisons],
         width_paper_um=paper_width, width_moose_um=computed_width,
         width_ratio=computed_width/paper_width,
+        width_relative_error=abs(computed_width/paper_width-1),
         approximate_diffusivity_ratio_from_width=(computed_width/paper_width)**2,
     )
-    summary["all_passed"] = bool(summary["paper_time_passed"] and summary["paper_positions_passed"] == 3
-                                  and summary["mass_passed"] and bounds_ok
-                                  and summary["matano_passed"])
+    summary['numerical_checks_passed'] = bool(summary['mass_passed']
+                                             and bounds_ok and summary['matano_passed'])
+    summary['paper_validation_status'] = 'not_established'
+    summary['paper_validation_passed'] = None
+    summary['paper_validation_reason'] = (
+        'The former outer-position 25% / middle-position 10-um thresholds were '
+        'planning choices without experimental or application-based justification. '
+        'Report errors without a paper pass/fail; a justified acceptance criterion is pending.')
+    # Conservatively keep the overall command unsuccessful until both numerical
+    # verification and an independently justified paper comparison can pass.
+    summary['all_passed'] = bool(summary['numerical_checks_passed']
+                                 and paper_time
+                                 and summary['paper_validation_passed'] is True)
+    if not paper_time:
+        summary['paper_validation_reason'] += (
+            f' This exploratory run ends at {hours:.4g} h; the reference is at 120 h.')
     refined_history_path = ROOT / "results/refined.csv"
     if refined_history_path.exists():
         refined_history = load_csv(refined_history_path)
@@ -152,13 +182,15 @@ def main():
     curve = load_csv(ROOT / "reference/li_fig5b_curve.csv")
     fig, ax = plt.subplots(figsize=(7.2, 4.5), constrained_layout=True)
     ax.plot(measurements["x_um"], measurements["x_U"], "o", mfc="none", ms=5,
-            color="#b13a34", label="Muller measurements (Li Fig. 5b)")
+            color="#b13a34", label="Muller measurements at 120 h (Li Fig. 5b)")
     ax.plot(curve["x_um"], curve["x_U"], color="0.35", lw=1.4,
-            label="Li published calculation (Chevalier energy)")
+            label="Li calculation at 120 h (Chevalier energy)")
     ax.plot(x*1e6, uranium, color="#2166ac", lw=2,
             label=f"PALM at {hours:.4g} h (Quaini energy + Li mobility)")
     ax.axvline(0, color="0.7", ls=":", lw=1)
-    title = "Single-phase γ diffusion couple · 1223 K · 120 h"
+    title = f"Single-phase γ diffusion couple · 1223 K · PALM {hours:.4g} h"
+    if not paper_time:
+        title += "\nExploratory comparison with the 120-h paper reference"
     ax.set(xlabel="Position (µm; paper zero / PALM initial contact)",
            ylabel="U atom fraction", xlim=(-800, 800), ylim=(0, 0.9),
            title=title)
@@ -181,13 +213,22 @@ def main():
     for row in comparisons:
         print(f"x_U={row['x_U']}: paper {row['paper_x_um']:.2f}, "
               f"PALM {row['moose_x_um']:.2f} um; "
-              f"error {row['error_um']:.2f} / {row['tolerance_um']:.2f} um; "
-              f"{'PASS' if row['passed'] else 'FAIL'}")
+              f"absolute error {row['error_um']:.2f} um; "
+              f"{row['error_percent_paper_width']:.2f}% of the experimental 0.1-to-0.8 width")
     print(f"Mass error: {mass_error:.3e}; bounds: {bounds_ok}")
     print(f"Matano plane: {plane*1e6:.3f} um; maximum D error: {bm_error:.2%}")
     print(f"Profile width ratio: {computed_width/paper_width:.3f}")
+    print(f"Numerical checks passed: {summary['numerical_checks_passed']}; "
+          'paper validation not established (no justified acceptance threshold).')
+    if exploratory:
+        print('Exploratory plotting completed; exit status reports numerical checks only.')
+        return summary['numerical_checks_passed']
     return summary["all_passed"]
 
 
 if __name__ == "__main__":
-    raise SystemExit(0 if main() else 1)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--exploratory', action='store_true',
+                        help='Allow other durations; label the paper reference as 120 h')
+    args = parser.parse_args()
+    raise SystemExit(0 if main(exploratory=args.exploratory) else 1)

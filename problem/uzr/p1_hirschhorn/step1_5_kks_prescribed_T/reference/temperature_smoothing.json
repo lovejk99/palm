@@ -5,6 +5,5 @@
   "b_K": 4.526984207737838,
   "maximum_pixel_residual_K": 0.6010237900908351,
   "rms_pixel_residual_K": 0.1706695755595722,
-  "reconstruction_tolerance_K": 1.0,
   "purpose": "Smooth prescribed data; no simulation output or kinetic fit is used."
 }

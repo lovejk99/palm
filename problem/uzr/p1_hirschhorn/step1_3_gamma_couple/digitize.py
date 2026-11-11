@@ -28,13 +28,13 @@ def convert(points):
     ))
 
 
-def write(path, rows, header):
+def write(path, rows, header, lineterminator="\r\n"):
     with path.open("w", newline="") as handle:
         handle.write("# Li 2010 Fig. 5b, PDF page 5; vector-art digitization.\n")
         handle.write("# x_um: micrometres relative to the figure's zero; x_U: U mole fraction.\n")
         handle.write("# Estimated reading uncertainty: 10 um in x, 0.01 in x_U; not experimental error bars.\n")
         handle.write(f"# Axis bounds (PDF pt): left={LEFT}, right={RIGHT}, top={TOP}, bottom={BOTTOM}.\n")
-        writer = csv.writer(handle)
+        writer = csv.writer(handle, lineterminator=lineterminator)
         writer.writerow(header)
         writer.writerows(rows)
 
@@ -77,11 +77,12 @@ def main():
         assert len(crossings) == 1
         i = crossings[0]
         x = np.interp(target, data[i:i+2, 1], data[i:i+2, 0])
-        tolerance = 10.0 if target == 0.5 else 0.25*abs(x)
-        key.append((target, x, tolerance, 10.0))
-        print(f"Muller: x_U={target}: x={x:.3f} um, tolerance={tolerance:.3f} um")
+        # A source reading is not a model-acceptance criterion. The former
+        # 25%-of-position / 10-um rules had no experimental justification.
+        key.append((target, x, 10.0))
+        print(f"Muller: x_U={target}: x={x:.3f} um")
     write(ROOT / "reference/key_positions.csv", key,
-          ("x_U", "paper_x_um", "tolerance_um", "reading_uncertainty_um"))
+          ("x_U", "paper_x_um", "reading_uncertainty_um"), lineterminator="\n")
     print(f"Digitized {len(data)} complete experimental symbols and {len(curve)} curve vertices")
 
 

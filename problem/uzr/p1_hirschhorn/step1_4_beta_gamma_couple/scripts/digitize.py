@@ -11,18 +11,16 @@ from pathlib import Path
 import subprocess
 import xml.etree.ElementTree as ET
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 os.environ.setdefault("MPLCONFIGDIR", str(ROOT / ".mplconfig"))
 os.environ.setdefault("XDG_CACHE_HOME", str(ROOT / ".cache"))
 import numpy as np
 from PIL import Image
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 
 
 def main():
     reference = ROOT / "reference"
+    reference.mkdir(exist_ok=True)
     source = reference / "fig7_page9.svg"
     if not source.exists():
         subprocess.run(["pdftocairo", "-f", "9", "-l", "9", "-svg",
@@ -44,8 +42,6 @@ def main():
     red, green, blue = rgb[:, :, 0], rgb[:, :, 1], rgb[:, :, 2]
     masks = dict(current_work=(red > green+45) & (red > blue+45),
                  dictra_gamma=(blue > red+30) & (blue > green+15) & (green > red+5))
-    figure, ax = plt.subplots(figsize=(9, 5))
-    ax.imshow(rgb.astype(np.uint8))
     extracted = {}
     rejected = []
     for name, mask in masks.items():
@@ -76,12 +72,6 @@ def main():
             writer = csv.writer(handle)
             writer.writerow(["x_um", "c_Zr", "pixel_x", "pixel_y"])
             writer.writerows(np.column_stack((curve, pixels)))
-        ax.plot(pixels[:, 0], pixels[:, 1], ".", ms=1, label=name)
-    ax.set(xlim=(110, 875), ylim=(475, 0))
-    ax.legend()
-    figure.tight_layout()
-    figure.savefig(reference / "digitization_overlay.png", dpi=180)
-    plt.close(figure)
     with (reference / "fig7_pixel_rejections.csv").open("w", newline="") as handle:
         writer = csv.writer(handle)
         writer.writerow(["curve", "pixel_x", "pixel_y", "reason"])
@@ -93,12 +83,12 @@ def main():
         assert len(crossings) == 1, (target, crossings)
         index = crossings[0]
         position = np.interp(target, curve[index:index+2, 1], curve[index:index+2, 0])
-        rows.append((target, position, 10.0))
+        rows.append((target, position))
     with (reference / "fig7_dictra_targets.csv").open("w", newline="") as handle:
         writer = csv.writer(handle)
-        writer.writerow(["c_Zr", "paper_x_um", "tolerance_um"])
+        writer.writerow(["c_Zr", "paper_x_um"])
         writer.writerows(rows)
-    print("Fig. 7 DICTRA-gamma crossings (c_Zr, x_um, tolerance_um):", rows)
+    print("Fig. 7 DICTRA-gamma crossings (c_Zr, x_um):", rows)
 
 
 if __name__ == "__main__":

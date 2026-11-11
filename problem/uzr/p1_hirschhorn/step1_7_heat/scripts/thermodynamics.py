@@ -10,7 +10,7 @@ import sys
 sys.dont_write_bytecode = True
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 R = 8.31446261815324
 VM = 1.249e-5
 TREF = 1010.0
@@ -42,8 +42,8 @@ def energy(phase, c, t):
     c, t = np.broadcast_arrays(np.asarray(c, float), np.asarray(t, float))
     if np.any((c <= 0) | (c >= 1)):
         raise ValueError('Require 0 < c < 1 for ideal mixing logarithms')
-    if np.any((t < 900) | (t > 1000)):
-        raise ValueError('Step 1.5 energy implementation is restricted to 900 <= T <= 1000 K')
+    if np.any((t < 900) | (t > 1100)):
+        raise ValueError('Step 1.7 energy reporting supports 900 <= T <= 1100 K')
     if phase == 'alpha_beta':
         gu = np.where(t < 955,
             -8407.734+130.955151*t-26.9182*t*np.log(t)+1.25156e-3*t*t
@@ -54,7 +54,9 @@ def energy(phase, c, t):
         q, dq, ddq = -7000.0, 0.0, 0.0
         shift = 24*t-23500
     elif phase == 'gamma':
-        gu = -752.767+131.5381*t-27.5152*t*np.log(t)-8.35595e-3*t*t+9.67907e-7*t**3+204611/t
+        gu = np.where(t < 1049,
+            -752.767+131.5381*t-27.5152*t*np.log(t)-8.35595e-3*t*t+9.67907e-7*t**3+204611/t,
+            -4698.365+202.685635*t-38.2836*t*np.log(t))
         gz = (-525.539+124.9457*t-25.607406*t*np.log(t)-3.40084e-4*t*t
               -9.729e-9*t**3+25233/t-7.6143e-11*t**4)
         mix_t = TREF
@@ -120,10 +122,9 @@ def partition(c, phi, t):
 def prepare(nx=1000, output='results'):
     directory = ROOT / output
     directory.mkdir(parents=True, exist_ok=True)
-    source = json.loads((ROOT / 'reference/temperature_smoothing.json').read_text())
+    from heat import homogeneous_profile
     x = np.linspace(0, RADIUS, nx+1)
-    s = x/source['R_m']
-    t = 900.15+source['a_K']*(1-s*s)+source['b_K']*(1-s**4)
+    t = homogeneous_profile(x)
     c = np.full_like(x, C0)
     ca_eq, cg_eq, h_eq, phi = equilibrium(c, t)
     ca, cg, mu = partition(c, phi, t)
@@ -136,7 +137,7 @@ def prepare(nx=1000, output='results'):
     from free_energies import evaluate
     comparisons = []
     for phase in ['alpha_beta', 'gamma']:
-        for temp in [900.15, 955-1e-3, 955+1e-3, float(t.max())]:
+        for temp in [900.15, 955-1e-3, 955+1e-3, 1000, 1015, 1049-1e-3, 1049+1e-3, 1100]:
             direct = energy(phase, .22, temp)
             checked = evaluate('simplified_'+phase, .22, temp)
             comparisons.append(bool(np.allclose(direct, checked, rtol=1e-12, atol=1e-4)))
