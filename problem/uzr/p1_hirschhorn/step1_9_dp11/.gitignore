@@ -1,0 +1,9 @@
+# Preserve source coordinates and provenance despite repository-wide generated-data ignores.
+!reference/*.csv
+!reference/*.json
+!reference/*.jpg
+!reference/*.png
+!reference/*.svg
+!reference/*.pdf
+.cache/
+__pycache__/

@@ -714,13 +714,14 @@ Change the operating conditions from DP-81 to DP-11. Retain the optimized materi
 | --- | --- | --- |
 | Geometry and fuel radius, $r_0$ | 1D axisymmetric radial (RZ); 2170 µm | [Hirschhorn (2019)](paper_Hirschhorn_2019); RZ interpretation retained |
 | Initial Zr atom fraction, $c_0$ | 0.22 | [Hirschhorn (2019)](paper_Hirschhorn_2019) |
-| Duration, $t_{\mathrm{end}}$ | Approximately 583 EFPD, scaled from DP-81 by burnup and linear power | Project duration assumption; DP-81 irradiation time from Hofman (1996), quoted in [Jung (2025)](paper_Jung_2025) |
+| Duration, $t_{\mathrm{end}}$ | 583.146667 EFPD = 50383872 s, scaled from DP-81 by burnup and linear power | Project duration assumption; DP-81 irradiation time from Hofman (1996), quoted in [Jung (2025)](paper_Jung_2025) |
 | Solute and phase boundaries | Natural zero total solute flux and zero normal phase gradient at both ends | [Hirschhorn (2019)](paper_Hirschhorn_2019); natural KKS boundaries |
-| Mesh and time discretization | 1000 linear elements; adaptive BDF2; initial 10 s, maximum 100000 s | Project numerical choice; not a fitted physical parameter; starting proposal for this planned step |
+| Mesh and time discretization | 1000 linear elements; adaptive BDF2; initial 10 s, maximum 100000 s | Project numerical choice; not a fitted physical parameter |
 | Surface temperature, $T_s$ | 910.15 K | [Hirschhorn (2019)](paper_Hirschhorn_2019) |
 | Linear heat rate, $q'$ | 25000 W/m | [Hirschhorn (2019)](paper_Hirschhorn_2019); power-unit interpretation in [Part 1 source interpretations](#33-part-1-source-interpretations) |
 | Final burnup, $B_{\mathrm{end}}$ | 0.077 | [Hirschhorn (2019)](paper_Hirschhorn_2019) |
 | Burnup history | $B(t)=B_{\mathrm{end}}t/t_{\mathrm{end}}$ | Project linear-history assumption |
+| Saved burnup checkpoints | 0, 0.75, 1.50, 3.60 and 7.70 at.%; land exactly at conductivity knots | Project output choice; conductivity knots from [Hirschhorn (2019)](paper_Hirschhorn_2019) |
 | Thermal boundaries | Symmetry at center; specified surface temperature | [Hirschhorn (2019)](paper_Hirschhorn_2019) |
 | Initial temperature and phase state | Beginning-of-life, uniform-composition heat equilibrium; then local equilibrium phase field and KKS partition | Project assumption; the paper does not specify this choice |
 
@@ -766,7 +767,11 @@ Start each case from its specified fresh-fuel state, not the preceding step’s 
 
 The DP-11 duration is obtained from $284(0.077/0.036)(24/25)$ EFPD as an assumption, not a time reported for the paper’s simulation.
 
-Close Part 1 with mesh/time studies of the Step 1.8 DP-81 baseline: use 500, 1000 and 2000 elements and maximum time-step factors 1, 1/2 and 1/4, retaining burnup synchronization. Distinguish independent mesh/time changes from paired refinement. Put outcomes and the two-pin comparison in the part ReadMe.
+Close Part 1 with separate studies of the Step 1.8 DP-81 baseline. For the mesh study, use 500, 1000 and 2000 elements while holding the maximum time step at 100000 s. For the time-cap study, use maximum steps of 100000, 50000 and 25000 s with 1000 elements. Hold the initial step at 10 s and retain the same adaptive controls and burnup synchronization in both studies. The adaptive solver may choose different accepted time sequences when the mesh changes; describe these as separate changes of numerical controls, not an isolated convergence-order measurement.
+
+Read the existing Step 1.8 baseline and paired refinement as comparison data; store all new executions and analyses under Step 1.9. Keep the paired 2000-element, 50000-s-cap, 5-s-start case separate from the independent studies. Present profiles, pairwise differences, conservation, field ranges and completed times without agreement criteria. Put outcomes and the two-pin comparison in [Part 1 ReadMe](../problem/uzr/p1_hirschhorn/ReadMe.md), with detailed methods and script usage in [Step 1.9 ReadMe](../problem/uzr/p1_hirschhorn/step1_9_dp11/ReadMe.md).
+
+Keep Fig. 5 prediction curves and resolved PIE symbols separate. Retain extraction gaps, source-pixel coordinates, crossing brackets and source overlays; do not assign a uniquely resolved location to a flat or obscured minimum.
 
 ## 4. Part 2: Porosity and sodium infiltration
 
