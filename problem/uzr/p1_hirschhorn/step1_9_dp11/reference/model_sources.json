@@ -1,0 +1,37 @@
+{
+  "source": "J. Hirschhorn et al. (2019), A study of constituent redistribution in U\u2013Zr fuels using quantitative phase-field modeling and sensitivity analysis, Journal of Nuclear Materials 523, 143\u2013156.",
+  "source_pdf_sha256": "919d62835a4b938a319770072b3efefcb4bac2df89ac83e36455bffee542712c",
+  "transcription": "Manual transcription of printed conditions and Table 2; not produced by the raster digitizer.",
+  "conditions_location": "PDF p. 5 / journal p. 147, text immediately before Methods",
+  "original_DP11": {
+    "radius_micrometres": 2170,
+    "surface_temperature_C": 637,
+    "linear_power_printed": "250 W/m",
+    "burnup_at_percent": 7.7
+  },
+  "adopted_DP11": {
+    "radius_m": 0.00217,
+    "surface_temperature_K": 910.15,
+    "linear_power_W_m": 25000,
+    "initial_Zr_atom_fraction": 0.22,
+    "final_burnup": 0.077,
+    "end_time_s": 50383872
+  },
+  "power_interpretation": "Retain Plan/Step1_7 treatment of printed W/m values as W/cm; adopted DP11 value is 25000 W/m. This is an explicit unit interpretation, not the literal printed value.",
+  "duration_assumption": "284*(0.077/0.036)*(24/25) EFPD; 284 EFPD is the DP81 irradiation time quoted by Jung (2025) from Hofman (1996). This formula is not a reported simulation duration and is not fitted here.",
+  "modifiers_table2": {
+    "beta_diffusivity": 2.722,
+    "gamma_chemical_mobility": 9.981,
+    "beta_heat_of_transport": 0.617,
+    "gamma_thermal_mobility": 1.395
+  },
+  "modifier_interpretation": "Retain shared gamma atomic-mobility scaling from Step1_8; 9.981 enters gamma chemical and thermal mobilities; 1.395 additionally multiplies the gamma thermal term. Beta diffusivity scaling enters both beta chemical and thermal mobilities.",
+  "source_figure": "Fig. 5, PDF p. 8 / journal p. 150; prediction lines and resolved experimental symbols kept separate.",
+  "inherited_sources": [
+    "Li (2010), Computational study of atomic mobility for the bcc phase of the U\u2013Pu\u2013Zr ternary system, Table 2.",
+    "Quaini (2018), Contribution to the thermodynamic description of the corium \u2013 The U-Zr-O system.",
+    "Kim (2014), Thermal conductivities of actinides (U, Pu, Np, Cm, Am) and uranium-alloys (U\u2013Zr, U\u2013Pu\u2013Zr and U\u2013Pu\u2013TRU\u2013Zr).",
+    "Galloway (2015), Modeling constituent redistribution in U\u2013Pu\u2013Zr metallic fuel using the advanced fuel performance code BISON.",
+    "Mohanty (2011), Thermotransport in gamma (bcc) U\u2013Zr alloys: A phase-field model study."
+  ]
+}
