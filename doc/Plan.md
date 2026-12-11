@@ -195,7 +195,7 @@ Use the following formula reference and step plans. Numerical reports remain in 
 
 ### 3.1 Part 1 model formulas
 
-Molar free energies (J/mol; Hirschhorn (2019), Eqs. 18–19 with the explicit choices in this Plan’s [Part 1 source interpretations](#33-part-1-source-interpretations); SGTE end-members in Appendix A):
+The next two equations give the simplified molar free energies (J/mol) used in the radial fuel model from Step 1.5. In its gamma energy, only the mixing terms use 1010 K. The pure-element Gibbs energies use the physical temperature. Step 1.4 uses the original diffusion-couple energies listed in its own parameter table. [Hirschhorn et al. (2019), Eqs. 18–19](paper_Hirschhorn_2019#page=4) · [Part 1 source interpretations](#33-part-1-source-interpretations)
 
 $$
 
@@ -337,7 +337,7 @@ Goal: obtain two reusable thermodynamic descriptions. Each description contains 
 | Simplified Hirschhorn, with this Plan’s [Part 1 source interpretations](#33-part-1-source-interpretations) corrections | $f_{\alpha\beta}(c,T)$ and $f_\gamma(c,T)$ from this Plan’s [Part 1 model formulas](#31-part-1-model-formulas) | Steps 1.5 onward |
 | Original Quaini | $f_\alpha(c,T)$, $f_\beta(c,T)$ and $f_\gamma(c,T)$ | Steps 1.3–1.4 |
 
-- Prepare: use the unary functions in Appendix A. For original α-U use $G_{\mathrm{Zr}}=G_{\mathrm{HSER}}^{\mathrm{Zr}}+38000$ and ${}^0L=-7000$; for β-U use $G_U=G^{\beta\text{-U}}$, $G_{\mathrm{Zr}}=G_{\mathrm{HSER}}^{\mathrm{Zr}}+3400$ and ${}^0L=27000$. Original bcc uses this Plan’s [Part 1 model formulas](#31-part-1-model-formulas) γ expression with local $T$ in place of $T_{\mathrm{ref}}$ in the mixing terms. Simplified γ keeps $T_{\mathrm{ref}}=1010\,\mathrm{K}$ only in those terms; unary energies retain local $T$.
+- Prepare: use the unary functions in Appendix A. For original α-U use $G_{\mathrm{Zr}}=G_{\mathrm{HSER}}^{\mathrm{Zr}}+38000$ and ${}^0L=-7000$; for β-U use $G_U=G^{\beta\text{-U}}$, $G_{\mathrm{Zr}}=G_{\mathrm{HSER}}^{\mathrm{Zr}}+3400$ and ${}^0L=27000$. In `original_gamma`, Quaini’s bcc end-members, ideal mixing and temperature-dependent interaction coefficient all use the physical $T$. In `simplified_gamma`, the gamma mixing terms use $T_{\mathrm{ref}}=1010\,\mathrm{K}$ and the end-members retain $T$. [Quaini et al. (2018), Appendix D, BCC_A2](paper_Quaini_2018#page=20) · [Hirschhorn et al. (2019), Eq. 19](paper_Hirschhorn_2019#page=4)
 - Implement: `DerivativeParsedMaterial` expressions with composition derivatives through second order. Convert molar energies to energy density with $f=f_{\mathrm m}/V_m$. Keep all generated files in `step1_1_thermo/`.
 - Minimal check: compare $f$, $\partial f/\partial c$ and $\partial^2f/\partial c^2$ against direct evaluation at just three representative points: $(c,T)=(0.02,900\,\mathrm{K})$, $(0.22,950\,\mathrm{K})$ and $(0.67,1023.15\,\mathrm{K})$. Use one element, `MaterialRealAux`, no PDE; agreement tolerance `rtol = 1e-10`, `atol = 1e-3 J/m³` after unit conversion.
 - Source and branch verification: `run.py --verify-unaries` expands the three points to 15, adding 298.15, 1223 and 2127.999 K and the three uranium breakpoints (941.5, 955, 1049 K), each with ±0.001 K neighbors at $c=0.22$. It checks 56 source evaluations, 75 actual MOOSE unary values and 225 phase energies/derivatives. All pass; maximum phase absolute error is $9.54\times10^{-6}\,\mathrm{J/m^3}$. The pure-element audit reads the archived PURE5 files directly.
@@ -383,7 +383,7 @@ $$
 
 #### Step 1.3: Single-phase γ interdiffusion (isothermal couple)
 
-- Adds: the first PDE: split Cahn–Hilliard with `ADSplitCHParsed`, $f_\gamma$ of Quaini's bcc at local $T$ (Hirschhorn's $f_\gamma$ with $T$ in place of $T_{\mathrm{ref}}$), $M_c^\gamma$ with Li's mobilities, no thermotransport.
+- Adds: the first PDE: split Cahn–Hilliard with `ADSplitCHParsed`, Quaini’s original bcc free energy $f_\gamma(c,T)$ evaluated at the annealing temperature, $M_c^\gamma$ with Li's mobilities, no thermotransport.
 - Setup: Li Fig. 5b, Zr against U-13 at.% Zr at 1223 K for 120 h (`end_time = 432000`); 1-D Cartesian, $-1000\le x\le1000$ µm, 1000 elements; $c=0.999$ for $x<0$ and 0.13 for $x>0$ with a 2 µm tanh step.
 - Key data: linear interpolation between digitized Muller symbols in Li Fig. 5b gives positions −184.97, −6.91 and +279.83 µm at $x_U=0.1$, $0.5$ and $0.8$, respectively. Reference CSVs and the source artwork are in `step1_3_gamma_couple/reference/`; estimated reading uncertainty is 10 µm and 0.01 atom fraction, not experimental error bars. The 50 % crossing is distinct from the Matano plane, which is defined by mass balance.
 - Model comparison: retain Quaini's original γ energy and Li's unmodified mobilities. Li used Chevalier's energy, so this combination is not an exact reproduction of Li's calculation. The computed crossings are −145.13, +7.61 and +219.61 µm; the 10–80 % width is 21.5 % narrower than the experimental width. Its squared width ratio is approximately 0.616, a descriptive diffusivity scale estimate rather than a concentration-dependent diffusivity ratio or a fitted correction.
@@ -413,7 +413,8 @@ Introduce a moving beta/gamma interface and the Kim–Kim–Suzuki (KKS) phase-c
 
 | Physical quantity / parameter | Value or definition | Source |
 | --- | --- | --- |
-| Beta and gamma free-energy densities, $f_\beta$, $f_\gamma$ | Original Quaini molar energies divided by $V_m$; gamma uses the bcc expression in [Part 1 model formulas](#31-part-1-model-formulas), with local $T$ replacing $T_{\mathrm{ref}}$ in mixing terms | [Quaini (2018)](paper_Quaini_2018); [Hirschhorn (2020)](paper_Hirschhorn_2020) |
+| Beta and gamma free-energy densities | Use Step 1.1’s `original_beta` and `original_gamma` at 1023.15 K. Apply the beta interaction adjustment below and divide both molar energies by the Step 1.4 molar volume. | [Quaini et al. (2018), Appendix D, BCC_A2](paper_Quaini_2018#page=20) · [Quaini et al., beta-U](paper_Quaini_2018#page=22) · [Hirschhorn et al. (2020), beta adjustment](paper_Hirschhorn_2020#page=5) |
+| Original gamma molar free energy (J/mol) | $f_{\mathrm m,\gamma}=(1-c)G^{\gamma\text{-U}}(T)+cG^{\beta\text{-Zr}}(T)+RT[(1-c)\ln(1-c)+c\ln c]+c(1-c)[28369.0639-14.741714\,T+4992.02639(1-2c)+2609.10711(1-2c)^2]$ | Here $c$ is the Zr atom fraction within gamma. [Quaini et al. (2018), Appendix D, BCC_A2](paper_Quaini_2018#page=20) |
 | Beta molar free energy, $f_{\mathrm m,\beta}$ | $(1-c_\beta)G^{\beta\mathrm{-U}}+c_\beta(G^{\alpha\mathrm{-Zr}}+3400)+RT[(1-c_\beta)\ln(1-c_\beta)+c_\beta\ln c_\beta]+L_\beta^{(0)}c_\beta(1-c_\beta)$, in J/mol | [Quaini (2018)](paper_Quaini_2018); beta interaction modified by [Hirschhorn (2020)](paper_Hirschhorn_2020) |
 | Beta interaction energy, $L_\beta^{(0)}$ | 21500 J/mol; retain original 27000 J/mol as a separate thermodynamic comparison | [Hirschhorn (2020)](paper_Hirschhorn_2020) modifies [Quaini (2018)](paper_Quaini_2018) |
 | Pure-element Gibbs energies, $G^p(T)$ | Appendix A functions | SGTE / Thermo-Calc PURE5.1; Dinsdale (1991); this Plan’s Appendix A |

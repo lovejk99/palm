@@ -4,6 +4,7 @@ Reuse the verified Step 1.1 expressions without changing that step. Only the
 beta interaction parameter and molar volume differ, as in Hirschhorn 2020.
 """
 
+import os
 from pathlib import Path
 import sys
 
@@ -14,13 +15,21 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parent / "step1_1_thermo"))
 from free_energies import evaluate
 
-TEMPERATURE = 1023.15
-VM = 1.309e-5
-BETA_INTERACTION = 21500.0
-C_LEFT = 1e-8  # Positive approximation of pure U for the ideal-solution logarithm.
-C_RIGHT = 0.186
-WIDTH = 1e-5
-SHAPE = 2.94
+# Use the same HIT input as PALM for the initial profiles and phase partition.
+moose_dir = Path(os.environ.get("MOOSE_DIR") or ROOT.parents[4] / "moose")
+sys.path.insert(0, str(moose_dir / "python"))
+import pyhit
+
+INPUT = pyhit.load(str(ROOT / "step1_4.i"))
+MESH = next(block for block in INPUT.children if block.name == "Mesh")
+TEMPERATURE = float(INPUT["T_value"])
+VM = float(INPUT["Vm_value"])
+BETA_INTERACTION = float(INPUT["Lbeta_value"])
+C_LEFT = float(INPUT["c_left"])
+C_RIGHT = float(INPUT["c_right"])
+WIDTH = float(INPUT["interface_width"])
+SHAPE = float(INPUT["interface_shape"])
+CENTER = float(INPUT["interface_center"])
 
 
 def energy(phase, c, interaction=BETA_INTERACTION):
@@ -81,11 +90,13 @@ def partition(c, phi):
     raise RuntimeError("Initial KKS partition did not converge")
 
 
-def prepare(nx=1000):
+def prepare(nx=None):
     import json
     (ROOT / "results").mkdir(exist_ok=True)
-    x = np.linspace(-161e-6, 839e-6, nx+1)
-    phi = 0.5*(1+np.tanh((x-339e-6)/(WIDTH/SHAPE)))
+    if nx is None:
+        nx = int(MESH["nx"])
+    x = np.linspace(float(MESH["xmin"]), float(MESH["xmax"]), nx+1)
+    phi = 0.5*(1+np.tanh((x-CENTER)/(WIDTH/SHAPE)))
     c = C_LEFT+(C_RIGHT-C_LEFT)*phi
     cb, cg, w = partition(c, phi)
     np.savetxt(ROOT / "results/initial_conditions.csv",
