@@ -1,7 +1,0 @@
-# Li 2010 Fig. 2a,c; PDF page 3 / journal page 222.
-# Black assessed curves, not experimental symbols; regenerate with python -B digitize.py.
-# x axis: 10000/T, 6.5 to 10; y axis: log10(D / (m^2/s)); coordinates in PDF pt.
-# Reading uncertainty: 0.02 decade (estimated); acceptance: 0.1 decade.
-species,figure,T_K,c_gamma,log10_D_paper,D_paper_m2_s,reading_uncertainty_decade,x_axis_left_pt,x_axis_right_pt,y_axis_top_pt,y_axis_bottom_pt,log10_D_top,log10_D_bottom,sample_x_pt,sample_y_pt
-U,2a,1100,0,-12.187777693323468,6.489665415601541e-13,0.02,369.66406228,514.37890592,182.82031206,327.53121554,-10.8,-12.8,476.7906348446753,283.2335939751147
-Zr,2c,1100,0,-14.022894357319,9.486491953512236e-15,0.02,369.14062503,513.85156221,549.35546923,694.06637282,-13.0,-14.4,476.26430579961044,655.0868740333891

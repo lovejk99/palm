@@ -252,18 +252,17 @@ published formulas and can therefore share a transcription mistake.
 **Published-curve comparison.** These are the actual stored reference readings
 from the black assessed curves in Li Fig. 2, not the red experimental symbols:
 
-| Source, at $c=0$ and $T=1100\,\mathrm{K}$ | Digitized $\log_{10}(D^*/(\mathrm{m^2/s}))$ | Digitized $D^*$ ($\mathrm{m^2/s}$) | MOOSE $D^*$ ($\mathrm{m^2/s}$) | Error (decade) | Result |
-| --- | --- | --- | --- | --- | --- |
-| Fig. 2a, U | $-12.18777769$ | $6.489665\times10^{-13}$ | $6.491124\times10^{-13}$ | 0.00009761 | PASS |
-| Fig. 2c, Zr | $-14.02289436$ | $9.486492\times10^{-15}$ | $9.484735\times10^{-15}$ | 0.00008044 | PASS |
+| Source, at $c=0$ and $T=1100\,\mathrm{K}$ | Digitized $\log_{10}(D^*/(\mathrm{m^2/s}))$ | Digitized $D^*$ ($\mathrm{m^2/s}$) | MOOSE $D^*$ ($\mathrm{m^2/s}$) | Absolute error (decade) |
+| --- | --- | --- | --- | --- |
+| Fig. 2a, U | $-12.18777769$ | $6.489665\times10^{-13}$ | $6.491124\times10^{-13}$ | 0.00009761 |
+| Fig. 2c, Zr | $-14.02289436$ | $9.486492\times10^{-15}$ | $9.484735\times10^{-15}$ | 0.00008044 |
 
-The acceptance tolerance is 0.1 decade, meaning a ratio within approximately
-1.259. Estimated reading uncertainty is 0.02 decade, approximately 4.7%; it is
-not an experimental error bar. The many stored digits make the extraction
-reproducible and do not imply that physical accuracy.
+The estimated digitization uncertainty is 0.02 decade, approximately 4.7%.
+The stored digits allow the extraction to be reproduced. The uncertainty
+of the underlying experiment is unavailable from these readings.
 
 [reference/li_fig2_1100K.csv](reference/li_fig2_1100K.csv) records the axis bounds
-and sample positions in PDF points. [digitize.py](digitize.py) regenerates those
+and sample positions in PDF points. [scripts/digitize.py](scripts/digitize.py) regenerates those
 two readings directly from the original PDF's vector artwork, without importing
 the mobility code. It maps the horizontal coordinate $10000/T=9.090909\ldots$
 onto each panel and linearly interpolates the black curve. These readings are
@@ -282,15 +281,11 @@ all temperatures and compositions.
 
 ## 6. How to use the result
 
-Regenerate the five-state table and all material comparisons with the existing
-PALM executable and `moose` environment:
+Sample the five states in `moose`, then regenerate the material tables in
+`analysis`. See the script reference below for the commands.
 
-```bash
-conda run --no-capture-output -n moose python -B run.py
-```
-
-For just the diffusion coefficients at another state, standard Python suffices;
-there is no MOOSE or third-party Python dependency:
+For diffusion coefficients at another state, import the module with
+`PYTHONPATH=scripts` and use the following API.
 
 ```python
 from gamma_mobilities import tracer_diffusivities
@@ -309,19 +304,13 @@ used by the later solver.
 
 | File | Intended use |
 | --- | --- |
-| `gamma_mobilities.py` | Direct evaluation of Li's functions and PALM conversions |
+| `scripts/gamma_mobilities.py` | Direct evaluation of Li's functions and PALM conversions |
 | `step1_2.i` | Reusable AD materials and a one-element evaluation input |
 | `results/diffusion_coefficients.csv` | Main readable table of diffusion coefficients and chemical mobilities |
 | `results/material_comparison.csv` | MOOSE–Python implementation checks |
 | `results/paper_comparison.csv` | Two published-curve comparisons |
 | `results/sign_checks.csv` | Chemical-mobility positivity and the separate thermal preview at three mixed states |
 | `reference/li_fig2_1100K.csv` | Figure readings and their coordinate provenance |
-| `digitize.py` | Optional reproduction of the two figure readings |
-
-To re-extract the figure reference itself, use `python -B digitize.py` and then
-rerun `run.py`. Extraction requires the local Li PDF and the existing
-`pdftocairo` utility; ordinary material evaluation only needs the stored CSV.
-All generated files stay in this step directory.
 
 ## 7. Separate later-use note: thermal transport
 
@@ -426,3 +415,26 @@ of the original diffusion data.
   “Thermotransport in γ(bcc) U–Zr alloys: A phase-field model study,”
   *Journal of Nuclear Materials* **414** (2011), 211–216.
   [DOI: 10.1016/j.jnucmat.2011.03.028](https://doi.org/10.1016/j.jnucmat.2011.03.028).
+
+## Script reference and usage
+
+Run the commands from this step directory. Use `moose` and the built PALM
+executable for sampling. Use `analysis` for source extraction and comparison.
+Extraction needs the local Li PDF and `pdftocairo`.
+
+```bash
+conda run --no-capture-output -n analysis python -B scripts/digitize.py
+conda run --no-capture-output -n moose python -B scripts/run.py
+conda run --no-capture-output -n analysis python -B scripts/analyze.py
+```
+
+Reuse the stored `reference/` CSV to skip extraction. When the sampled
+`results/point_*_values_0000.csv` files are present, run analysis directly.
+This step produces numerical tables. All generated files stay in this step.
+
+| Script or module | Inputs, purpose, and outputs | Command or API |
+| --- | --- | --- |
+| `scripts/digitize.py` | Extracts two Li Fig. 2 points from the local PDF. Writes the vector source and calibrated readings in `reference/`. | `conda run --no-capture-output -n analysis python -B scripts/digitize.py` |
+| `scripts/run.py` | Samples the five material states in `step1_2.i`. Writes point CSVs and solver logs. Exposes the case points read by `scripts/analyze.py`. | `conda run --no-capture-output -n moose python -B scripts/run.py` |
+| `scripts/analyze.py` | Reads saved point CSVs and source readings. Writes diffusion coefficients, implementation comparisons, thermal sign checks, and publication differences in `results/`. | `conda run --no-capture-output -n analysis python -B scripts/analyze.py` |
+| `scripts/gamma_mobilities.py` | Returns tracer diffusivities and related mobilities from composition and temperature. Called by analysis in Steps 1.2–1.3 and the kinetics modules in Steps 1.6–1.9. Writes no files. | `PYTHONPATH=scripts conda run --no-capture-output -n analysis python -B -c "from gamma_mobilities import tracer_diffusivities; print(tracer_diffusivities(.22, 1100))"`. See §6 for `evaluate`. |

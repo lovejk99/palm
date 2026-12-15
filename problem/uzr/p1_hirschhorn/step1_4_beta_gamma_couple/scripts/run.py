@@ -27,7 +27,7 @@ def main():
                                     stdout=log, stderr=subprocess.STDOUT)
         if result.returncode:
             raise SystemExit(f"PALM failed; inspect {log_path}")
-    print("Simulations complete. Next: scripts/analyze.py, then scripts/plot.py.")
+    print("Simulations complete. Run scripts/analyze.py and scripts/plot.py in the analysis environment.")
 
 
 if __name__ == "__main__":

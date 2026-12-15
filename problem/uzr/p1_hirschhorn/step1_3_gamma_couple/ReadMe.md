@@ -101,56 +101,44 @@ selects the final profile using the completed history's
 output index, recording its filename in `summary.json`. A stale file's newer
 modification time cannot cause it to be used instead.
 
-The 2026-11-06 correction changes the assessment, not the simulated fields.
-The previous report, source metadata and analysis scripts are preserved under
-`results/archive_tolerances_2026_11_06/`. `summary.json` now reports
-`numerical_checks_passed = true`, `paper_validation_status = not_established`
-and `paper_validation_passed = null`. The overall `all_passed` flag remains
-false. Numerical conservation and Boltzmann–Matano consistency demonstrate
-implementation consistency; they do not establish experimental accuracy.
+The historical assessment and scripts are preserved in
+`results/archive_tolerances_2026_11_06/`. The current analysis reports the
+observed position differences and tracks conservation and Boltzmann–Matano
+consistency in `numerical_checks_passed`.
 
-## Reproduce the calculation and comparison
+## Script reference and usage
 
-Run from this directory:
+Run the commands from this step directory. Use `moose` and the built
+`palm-opt` for execution. Use `analysis` with NumPy for digitization and
+analysis, and Matplotlib for plotting.
 
 ```bash
 module load openmpi/5.0.10
-conda run --no-capture-output -n moose python -B run.py
+conda run --no-capture-output -n moose python -B scripts/run.py
+conda run --no-capture-output -n analysis python -B scripts/analyze.py
+conda run --no-capture-output -n analysis python -B scripts/plot.py
 ```
 
-Add `--check-resolution` to repeat the refinement. To update the comparison
-using the completed simulation, run `conda run --no-capture-output -n moose python -B analyze.py`.
-Exit status 1 currently means overall validation is not established; inspect
-the separate numerical and paper status fields. The solver reaches 120 h
-successfully.
+Use `end_time = 432000` in `step1_3.i` for a 120 h comparison. For an
+exploratory duration such as 180 h, set `end_time = 648000`, run the same
+solver command and add `--exploratory` to the analysis command. The plot
+automatically labels the simulation duration and the 120 h reference.
+Add `--check-resolution` to the solver command to run the 2000-element
+refinement. Analysis compares saved baseline and refinement profiles at
+matching durations.
 
-### Run and plot 180 hours
+Run only `scripts/plot.py` in `analysis` to redraw the figures from saved
+tables. If only raw solver data are available, run `scripts/analyze.py` first
+with the appropriate duration flag. When analysis saves its tables and reports
+a numerical check failure, run the plotting command separately to inspect the
+curves. A shell chain joined with `&&` stops at the nonzero analysis exit.
+Re-extract only when the reference coordinates need rebuilding. The plot,
+tables, logs and caches stay in this step directory.
 
-In the `[Executioner]` block of `step1_3.i`, set `end_time = 648000`
-(180 hours × 3600 s/hour). Then run from this directory:
-
-```bash
-conda run --no-capture-output -n moose python -B run.py --exploratory
-```
-
-This solves the input and writes `results/profile_comparison.png` and
-`results/profile_comparison.pdf`. The figure labels PALM at its actual time
-and the paper curves/symbols at 120 h. It replaces the current simulation
-outputs in `results/`; copy that directory first if you want a separate snapshot.
-To regenerate the figure from a completed run without solving again:
-
-```bash
-conda run --no-capture-output -n moose python -B analyze.py --exploratory
-```
-
-In this mode, exit status zero means the numerical checks pass and the plots
-were generated; `paper_time_passed` still records whether the reference duration
-matches. A closer profile at 180 h is a time-sensitivity result, since the
-published experiment was at 120 h. Keep `end_time = 432000` for that duration.
-
-**All generated Step 1.3 files stay in this directory**, including `reference/`,
-`results/`, `.jitcache/`, `.mplconfig/` and `.cache/`. See
-[profile comparison](results/profile_comparison.png), `results/summary.json`
-and `reference/methods.txt`. The existing conda environment was unchanged.
-The revised `Plan.md` records the withdrawal of the unsupported position
-tolerances and the remaining experimental discrepancy.
+| Script or test | Inputs, purpose, and outputs | Command |
+| --- | --- | --- |
+| `scripts/digitize.py` | Reads `reference/li_fig5_page.svg` and writes Muller symbols, the Li curve, and interpolated crossing coordinates to `reference/`. Recreate the SVG if needed with `pdftocairo -f 5 -l 5 -svg ../../../../doc/paper_Li_2010 reference/li_fig5_page.svg`. | `conda run --no-capture-output -n analysis python -B scripts/digitize.py` |
+| `scripts/run.py` | Executes `step1_3.i`. Writes raw histories, matching nodal profiles, Exodus output and logs in `results/`. | `conda run --no-capture-output -n moose python -B scripts/run.py`. Add `--check-resolution` for refinement. |
+| `scripts/analyze.py` | Reads completed histories and profiles plus reference crossings. Writes position, profile, diffusivity and optional refinement tables and `summary.json`. A failed numerical check or invalid input produces a nonzero exit status. `scripts/plot.py` reuses its `load_csv(path)` reader. | `conda run --no-capture-output -n analysis python -B scripts/analyze.py`. Add `--exploratory` for durations other than 120 h. |
+| `scripts/plot.py` | Reads `final_profile.csv`, `matano_comparison.csv`, `summary.json` and saved source coordinates. Writes `profile_comparison.png`, `profile_comparison.pdf` and `matano_comparison.png` in `results/`. | `conda run --no-capture-output -n analysis python -B scripts/plot.py` |
+| `tests/test_analyze.py` | Tests duration checks, matching-profile selection and position differences. Temporary fixtures are created in `.cache/` and removed after testing. | `conda run --no-capture-output -n analysis python -B -m unittest discover -s tests -v` |

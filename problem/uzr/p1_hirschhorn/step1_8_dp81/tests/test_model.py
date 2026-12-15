@@ -9,7 +9,7 @@ import numpy as np
 ROOT=Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode=True
 sys.path.insert(0,str(ROOT/'scripts'))
-sys.path.append(str(ROOT.parent/'step1_1_thermo'))
+sys.path.append(str(ROOT.parent/'step1_1_thermo/scripts'))
 from run import execute
 from heat import (RADIUS,SURFACE_T,POWER,BURNUPS,weight_fraction,conductivity,
                   correction,power_density,homogeneous_profile)

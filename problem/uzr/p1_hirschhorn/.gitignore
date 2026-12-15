@@ -1,0 +1,12 @@
+# Track figures from maintained steps, including nested result directories.
+# Ignore other result files by default, and keep backup steps out of this rule.
+/step*/results/**
+!/step*/results/**/
+!/step*/results/**/*.[pP][nN][gG]
+!/step*/results/**/*.[pP][dD][fF]
+!/step*/results/**/*.[sS][vV][gG]
+!/step*/results/**/*.[jJ][pP][gG]
+!/step*/results/**/*.[jJ][pP][eE][gG]
+!/step*/results/**/*.[gG][iI][fF]
+!/step*/results/**/*.[wW][eE][bB][pP]
+/step*_bk/results/

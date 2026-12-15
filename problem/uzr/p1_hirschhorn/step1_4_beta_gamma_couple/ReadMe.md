@@ -107,24 +107,30 @@ In both saved runs the maximum relative change in integrated Zr was $2.78\times1
 
 In the earlier input-layout check, both mobility cases were rerun and compared with the saved profiles. It reached 59400 s in 66 steps for the fitted case and 49 for the Li case. Across all 1001 nodes, the largest changes in final Zr atom fraction were $1.20\times10^{-14}$ and $1.06\times10^{-14}$, respectively.
 
-## Scripts, purpose and usage
+## Script reference and usage
 
-From the Step 1.4 directory, activate the `moose` conda environment. Execution uses the built `palm-opt` in the PALM root. Preparation and analysis use `pyhit` from the sibling MOOSE checkout and the free-energy functions in Step 1.1. Set `MOOSE_DIR` if the MOOSE checkout lives elsewhere.
+Run the commands from this step directory. Use `moose` for execution and
+thermodynamic preparation. Preparation uses `pyhit` from the sibling MOOSE
+checkout to read `step1_4.i`. Set `MOOSE_DIR` if the checkout lives elsewhere.
+Use `analysis` with NumPy, Pillow and Matplotlib for extraction, analysis
+and plotting. The analysis reads the thermodynamic constants saved by preparation.
 
 ```bash
-conda activate moose
-python -B scripts/run.py
-python -B scripts/analyze.py
-python -B scripts/plot.py
+conda run --no-capture-output -n analysis python -B scripts/digitize.py
+conda run --no-capture-output -n moose python -B scripts/run.py
+conda run --no-capture-output -n analysis python -B scripts/analyze.py
+conda run --no-capture-output -n analysis python -B scripts/plot.py
 ```
 
-**To redraw the figures from saved data, run only `python -B scripts/plot.py` in that environment.** The stored reference curves are sufficient for the normal workflow. Run extraction first if you need to rebuild them.
+With stored reference curves, skip extraction. Run just the plotting command
+to regenerate figures from saved tables, or add `--reference-only` for the
+source digitization overlay. If only raw runs and the preparation report
+are available, run analysis first.
 
-| Command from this directory | What it reads and does | What it writes |
+| Script | Inputs, purpose, and outputs | Command or API |
 | --- | --- | --- |
-| `python -B scripts/digitize.py` | Extracts Fig. 7 from the saved page-9 SVG, using `pdftocairo` on the paper PDF if the SVG is absent. Converts colored pixels to coordinates with NumPy and Pillow. | Source JPEG, two curve CSVs with pixel coordinates, rejected pixels and crossing positions in `reference/`. Table 1 is transcribed separately. |
-| `python -B scripts/thermodynamics.py` | Reads mesh and constants from `step1_4.i`, solves the starting partition and checks both common tangents. `run.py` calls `prepare()` automatically. `analyze.py` imports `energy()`, `switch()`, temperature and molar volume. | `results/initial_conditions.csv` and `results/thermodynamic_check.json`. |
-| `python -B scripts/run.py` | Prepares the initial fields, then runs `step1_4.i` with each gamma mobility. | Per-case logs, scalar histories, final nodal profiles and Exodus files in `results/`. |
-| `python -B scripts/analyze.py` | Reads both completed histories and profiles, the thermodynamic check and the reference CSVs. Computes the flux, diffusivities, crossings and numerical diagnostics. | Two analysis CSVs, `paper_comparison.csv`, `dictra_comparison.csv` and `summary.json` in `results/`. |
-| `python -B scripts/plot.py` | Plots saved analysis tables and summary alongside the stored reference curves. | `baseline_comparison` and `dictra_comparison` as PNG and PDF in `results/`, plus `reference/digitization_overlay.png`. |
-| `python -B scripts/plot.py --reference-only` | Plots just the extracted pixels on the source image. | `reference/digitization_overlay.png`. |
+| `scripts/digitize.py` | Extracts Fig. 7 from the saved page-9 SVG, using `pdftocairo` on the local PDF if needed. Writes the source JPEG, coordinate CSVs, rejected pixels and crossing positions in `reference/`. Table 1 is transcribed separately. | `conda run --no-capture-output -n analysis python -B scripts/digitize.py` |
+| `scripts/thermodynamics.py` | Reads mesh and constants from `step1_4.i`, solves the starting partition and both common tangents, and writes `results/initial_conditions.csv` and `results/thermodynamic_check.json`. The runner calls `prepare(nx=None)`. Analysis calls `energy(phase, c, temperature=..., vm=..., interaction=...)` and `switch(phi)`. | `conda run --no-capture-output -n moose python -B scripts/thermodynamics.py` |
+| `scripts/run.py` | Prepares the initial fields and runs both mobilities in `step1_4.i`. Writes per-case logs, scalar histories, final profiles and Exodus files. | `conda run --no-capture-output -n moose python -B scripts/run.py` |
+| `scripts/analyze.py` | Reads completed histories, profiles, the saved thermodynamic check and reference coordinates. Writes two analyzed profiles, two comparison CSVs and `summary.json`. | `conda run --no-capture-output -n analysis python -B scripts/analyze.py` |
+| `scripts/plot.py` | Plots saved tables and summary alongside stored source curves. Writes the two comparison figures as PNG and PDF in `results/`, and the digitization overlay in `reference/`. | `conda run --no-capture-output -n analysis python -B scripts/plot.py`. Add `--reference-only` to draw only the overlay. |

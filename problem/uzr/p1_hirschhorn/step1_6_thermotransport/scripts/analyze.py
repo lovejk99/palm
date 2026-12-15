@@ -149,8 +149,8 @@ def analyze_case(output='results'):
     files=[ROOT/'step1_6.i',*sorted((ROOT/'inputs').glob('*.i')),
            *sorted((ROOT/'scripts').glob('*.py')),ROOT/'reference/fig3_zr.csv',
            ROOT/'reference/temperature_smoothing.json',ROOT/'reference/phase_targets.csv']
-    files+=[ROOT.parent/'step1_1_thermo/free_energies.py',
-            ROOT.parent/'step1_2_gamma_kinetics/gamma_mobilities.py']
+    files+=[ROOT.parent/'step1_1_thermo/scripts/free_energies.py',
+            ROOT.parent/'step1_2_gamma_kinetics/scripts/gamma_mobilities.py']
     report['input_sha256']={str(p.relative_to(ROOT.parents[3])):hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
     (directory/'summary.json').write_text(json.dumps(report,indent=2)+'\n')
     print(output,': center c =',report['center_c'],'gamma marker =',gamma_edge,
