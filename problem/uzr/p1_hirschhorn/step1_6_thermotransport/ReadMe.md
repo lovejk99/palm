@@ -332,14 +332,14 @@ retained-coordinate value. No reproduction-success criteria are added.
 
 ## 7. Workflow and outputs
 
-From this step directory, use the existing PALM executable and conda `moose`
-environment. Extraction, execution, analysis and plotting are separate commands:
+From this step directory, use the built PALM executable in `moose` for solver
+runs. Use `analysis` to extract the reference and process the completed runs.
 
 ```bash
-conda run --no-capture-output -n moose python -B scripts/digitize.py
+conda run --no-capture-output -n analysis python -B scripts/digitize.py
 conda run --no-capture-output -n moose python -B scripts/run.py --zero-thermal --refine
-conda run --no-capture-output -n moose python -B scripts/analyze.py --zero-thermal --refine
-conda run --no-capture-output -n moose python -B scripts/plot.py --zero-thermal --refine
+conda run --no-capture-output -n analysis python -B scripts/analyze.py --zero-thermal --refine
+conda run --no-capture-output -n analysis python -B scripts/plot.py --zero-thermal --refine
 ```
 
 The saved `reference/` data can be reused, so ordinary reruns need not repeat
@@ -349,8 +349,8 @@ Material probes and numerical tests are independent:
 
 ```bash
 conda run --no-capture-output -n moose python -B scripts/run.py --materials-only
-conda run --no-capture-output -n moose python -B scripts/analyze.py --materials-only
-conda run --no-capture-output -n moose python -B -m unittest discover -s tests -p 'test_*.py'
+conda run --no-capture-output -n analysis python -B scripts/analyze.py --materials-only
+conda run --no-capture-output -n analysis python -B -m unittest discover -s tests -p 'test_*.py'
 ```
 
 Missing/incomplete outputs, failed numerical solves and implementation-regression
@@ -363,17 +363,19 @@ original data stay in `reference/`, `inputs/` and this ReadMe. Existing Steps1_1
 
 ## 8. Scripts: purpose and usage
 
-All commands below run from this step directory using the `moose` environment.
+Run from this step directory. Use `moose` for solver preparation and execution.
+Use `analysis` with NumPy, Pillow and Matplotlib for extraction, analysis,
+plotting and tests. Extraction also needs the local PDF and `pdftocairo`.
 The final three columns distinguish inputs, outputs and invocation. Library-only
 helpers do not run simulations or write analysis files when imported.
 
 | Script/module | Purpose and inputs | Outputs or side effects | Usage |
 | --- | --- | --- | --- |
-| `scripts/digitize.py` | Extract the local Hirschhorn PDF raster, source phase/Zr curves and temperature pixels; fit the prescribed temperature | Original image, coordinate CSVs, guides, exclusions and calibration/reconstruction JSON in `reference/`; no figures or simulation | `conda run --no-capture-output -n moose python -B scripts/digitize.py` |
+| `scripts/digitize.py` | Extract the local Hirschhorn PDF raster, source phase/Zr curves and temperature pixels; fit the prescribed temperature | Original image, coordinate CSVs, guides, exclusions and calibration/reconstruction JSON in `reference/`; no figures or simulation | `conda run --no-capture-output -n analysis python -B scripts/digitize.py` |
 | `scripts/thermodynamics.py` | Evaluate inherited energies and common tangents; solve initial KKS partition from the reference temperature | `initial_conditions.csv`, `initial_equilibrium.csv`, `initialization.json` under `results/`; `prepare(nx, output)` is called by execution; `energy` and `equilibrium` are used by diagnostics/analysis | `conda run --no-capture-output -n moose python -B scripts/thermodynamics.py` prepares the baseline only |
 | `scripts/run.py` | Prepare initial fields and execute `step1_6.i`; optionally execute shared-material probes | Raw solver outputs, case settings, command records and logs; optional `zero_thermal/`, `refinement/` or `material_checks/`; no extraction, analysis or plotting | `conda run --no-capture-output -n moose python -B scripts/run.py`; add `--zero-thermal --refine` for the two extra cases, or `--materials-only` for probes only |
-| `scripts/kinetics.py` | Library: `evaluate(ca,cg,phi,T,thermal_scale)` evaluates SI mobilities using Step1_2; `flux_table(data,thermal_scale)` computes FE Gauss-point fluxes | Returns arrays/dictionaries to `analyze.py` and tests; no files | `PYTHONPATH=scripts conda run --no-capture-output -n moose python -B -c "from kinetics import evaluate; print(evaluate(.02,.22,1,975))"` |
-| `scripts/diagnostics.py` | Library: load finite, completed profiles, check mesh consistency and reassemble weak KKS residuals | `read(path)`, `load_completed(directory)`, `crossing(...)`, `kks_checks(data)` return data to `analyze.py` and tests; no files | `PYTHONPATH=scripts conda run --no-capture-output -n moose python -B -c "from diagnostics import load_completed; print(load_completed('results')[3])"` |
-| `scripts/analyze.py` | Compare completed cases with source curves and Step1_5; evaluate fluxes, mass/KKS residuals, band changes and refinement; compare material probes when requested | Per-case final/flux profiles, source differences, band tables and `summary.json`; refinement or probe comparison tables/JSON | `conda run --no-capture-output -n moose python -B scripts/analyze.py`; add `--zero-thermal --refine` for extra cases, or `--materials-only` for probe checks only |
-| `scripts/plot.py` | Read saved analysis/reference tables and original source image | Result PNG/PDF comparison figures, optional control/refinement figures, and source overlay; no analysis, extraction or execution | `conda run --no-capture-output -n moose python -B scripts/plot.py`; add `--zero-thermal --refine`, or `--reference-only` to draw only the extraction overlay |
-| `tests/test_diagnostics.py` | Test incomplete/missing/stale/mismatched outputs and thermal-flux directions and zero limits | Unittest report; temporary fixtures are removed | `conda run --no-capture-output -n moose python -B -m unittest discover -s tests -p 'test_*.py'` |
+| `scripts/kinetics.py` | Library: `evaluate(ca,cg,phi,T,thermal_scale)` evaluates SI mobilities using Step1_2; `flux_table(data,thermal_scale)` computes FE Gauss-point fluxes | Returns arrays/dictionaries to `analyze.py` and tests; no files | `PYTHONPATH=scripts conda run --no-capture-output -n analysis python -B -c "from kinetics import evaluate; print(evaluate(.02,.22,1,975))"` |
+| `scripts/diagnostics.py` | Library: load finite, completed profiles, check mesh consistency and reassemble weak KKS residuals | `read(path)`, `load_completed(directory)`, `crossing(...)`, `kks_checks(data)` return data to `analyze.py` and tests; no files | `PYTHONPATH=scripts conda run --no-capture-output -n analysis python -B -c "from diagnostics import load_completed; print(load_completed('results')[3])"` |
+| `scripts/analyze.py` | Compare completed cases with source curves and Step1_5; evaluate fluxes, mass/KKS residuals, band changes and refinement; compare material probes when requested | Per-case final/flux profiles, source differences, band tables and `summary.json`; refinement or probe comparison tables/JSON | `conda run --no-capture-output -n analysis python -B scripts/analyze.py`; add `--zero-thermal --refine` for extra cases, or `--materials-only` for probe checks only |
+| `scripts/plot.py` | Read saved analysis/reference tables and original source image | Result PNG/PDF comparison figures, optional control/refinement figures, and source overlay; no analysis, extraction or execution | `conda run --no-capture-output -n analysis python -B scripts/plot.py`; add `--zero-thermal --refine`, or `--reference-only` to draw only the extraction overlay |
+| `tests/test_diagnostics.py` | Test incomplete/missing/stale/mismatched outputs and thermal-flux directions and zero limits | Unittest report; temporary fixtures are removed | `conda run --no-capture-output -n analysis python -B -m unittest discover -s tests -p 'test_*.py'` |

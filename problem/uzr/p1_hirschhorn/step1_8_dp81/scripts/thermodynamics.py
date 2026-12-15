@@ -133,7 +133,7 @@ def prepare(nx=1000, output='results'):
     np.savetxt(directory / 'initial_equilibrium.csv', np.column_stack((x,t,ca_eq,cg_eq,h_eq,phi)),
                delimiter=',', header='r_m,T_K,ca_tangent,cg_tangent,h_equilibrium,phi_equilibrium', comments='')
     # Independent cross-check against Step 1.1's polynomial-based evaluator.
-    sys.path.insert(0, str(ROOT.parent / 'step1_1_thermo'))
+    sys.path.insert(1, str(ROOT.parent / 'step1_1_thermo/scripts'))
     from free_energies import evaluate
     comparisons = []
     for phase in ['alpha_beta', 'gamma']:

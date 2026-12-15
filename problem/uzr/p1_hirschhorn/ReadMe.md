@@ -432,24 +432,25 @@ their presence in the current workspace is distinct from inclusion in a commit.
 The Part 1 root maintains no executable scripts. The following table points
 to the owning step's program documentation, including libraries, tests,
 inputs, outputs and APIs. Commands below are run **from the named step
-directory** in the existing `moose` conda environment, with the built
-`palm-opt` available. Extraction additionally requires the local source PDFs
-and the tools documented by the step, such as `pdftocairo`.
+directory**. Solver preparation and execution use `moose` and the built
+`palm-opt`. Source extraction, analysis, plotting and Python tests use
+`analysis`. Extraction requires the local source PDFs and the tools
+documented by the step, such as `pdftocairo`.
 
 | Step / script reference | Entry points and roles | Command / workflow |
 | --- | --- | --- |
-| [1.1 documentation](step1_1_thermo/ReadMe.md) | `free_energies.py` evaluates energies and derivatives; `run.py` runs material/source checks and writes `results/` | `conda run --no-capture-output -n moose python -B run.py --verify-unaries`; the step ReadMe records its MPI environment setup |
-| [1.2 documentation](step1_2_gamma_kinetics/ReadMe.md#6-how-to-use-the-result) | `gamma_mobilities.py` supplies `tracer_diffusivities(c,T)` and `evaluate(c,T,vm)` to later steps; `digitize.py` extracts the two existing source points; `run.py` writes material and diffusion tables | `conda run --no-capture-output -n moose python -B run.py`; source extraction is the separate `python -B digitize.py` command in the same environment |
-| [1.3 documentation](step1_3_gamma_couple/ReadMe.md#reproduce-the-calculation-and-comparison) | `digitize.py` prepares source data; legacy `run.py` executes the solver and calls `analyze.py`, which also creates figures; `test_analyze.py` checks duration, profile selection and position-error reporting | `conda run --no-capture-output -n moose python -B run.py --check-resolution`; `python -B analyze.py` in that environment reanalyzes existing raw results and plots them; tests: `conda run --no-capture-output -n moose python -B -m unittest test_analyze -v` |
-| [1.4 script catalogue](step1_4_beta_gamma_couple/ReadMe.md#scripts-purpose-and-usage) | Separate digitization, thermodynamic preparation, two-case execution, analysis and plotting | `scripts/run.py`, then `scripts/analyze.py`, then `scripts/plot.py` |
+| [1.1 script reference](step1_1_thermo/ReadMe.md#script-reference-and-usage) | Samples energy and unary materials, then compares the saved outputs | `scripts/run.py` in `moose`, then `scripts/analyze.py` in `analysis`. Add `--verify-unaries` to both for the source and branch-boundary checks. |
+| [1.2 script reference](step1_2_gamma_kinetics/ReadMe.md#script-reference-and-usage) | Samples gamma mobilities, then generates material and diffusion tables | `scripts/run.py` in `moose`, then `scripts/analyze.py` in `analysis`. Run `scripts/digitize.py` in `analysis` to refresh the source readings. |
+| [1.3 script reference](step1_3_gamma_couple/ReadMe.md#script-reference-and-usage) | Separates simulation, numerical tables and gamma-couple figures | `scripts/run.py` in `moose`, then `scripts/analyze.py` and `scripts/plot.py` in `analysis`. Add `--check-resolution` to the runner for refinement. |
+| [1.4 script catalogue](step1_4_beta_gamma_couple/ReadMe.md#script-reference-and-usage) | Separate digitization, thermodynamic preparation, two-case execution, analysis and plotting | `scripts/run.py`, then `scripts/analyze.py`, then `scripts/plot.py` |
 | [1.5 script catalogue](step1_5_kks_prescribed_T/ReadMe.md#9-scripts-purpose-and-usage) | Separate source/temperature preparation, execution, analysis, plotting and data-integrity tests | Run / analyze / plot support `--refine` |
 | [1.6 script catalogue](step1_6_thermotransport/ReadMe.md#8-scripts-purpose-and-usage) | Separate extraction, execution, diagnostics, kinetics, analysis, plotting and tests | Run / analyze / plot support `--zero-thermal --refine`; material probes are a separate mode |
 | [1.7 script catalogue](step1_7_heat/ReadMe.md#7-script-reference-and-reproducible-usage) | Adds the heat library, heat controls and coupled Jacobian check | Run / analyze / plot support `--refine`; execution modes `--checks-only` and `--jacobian-only` are separate |
 | [1.8 script catalogue](step1_8_dp81/ReadMe.md#8-script-reference-and-usage) | Adds source-curve modules, effective gamma analysis and modifier-interpretation controls | Run baseline/refinement with `--refine`; execute alternative with `--literal-only`; analyze / plot with `--refine --literal` |
 | [1.9 script catalogue](step1_9_dp11/ReadMe.md#8-script-reference-and-usage) | Adds pin/case configuration, independent comparison norms and DP-81 study execution | Run DP-11 normally; run separate studies with `--studies`; analyze / plot with `--studies` |
 
-For Steps1_4 onward, the usual order is source extraction if needed, execution,
-analysis, then plotting. Execution may prepare initial conditions; it does not
+The usual order is source extraction if needed, execution, analysis, then
+plotting for Steps 1.3–1.9. Execution may prepare initial conditions; it does not
 silently extract source data or produce analysis/figures. The detailed
 catalogues give exact commands for every maintained module and test, and
 identify library-only helpers and callers. Later analyses may need earlier
@@ -462,19 +463,19 @@ result tables; the importing preparation/kinetics modules in later steps
 use these same APIs:
 
 ```bash
-conda run --no-capture-output -n moose python -B -c "from free_energies import evaluate; print(evaluate('simplified_gamma', .22, 950))"
-conda run --no-capture-output -n moose python -B -c "from gamma_mobilities import tracer_diffusivities; print(tracer_diffusivities(.22, 1100))"
+PYTHONPATH=scripts conda run --no-capture-output -n analysis python -B -c "from free_energies import evaluate; print(evaluate('simplified_gamma', .22, 950))"
+PYTHONPATH=scripts conda run --no-capture-output -n analysis python -B -c "from gamma_mobilities import tracer_diffusivities; print(tracer_diffusivities(.22, 1100))"
 ```
 
 For example, the complete Step1_9 workflow from the Part 1 directory is:
 
 ```bash
 cd step1_9_dp11
-conda run --no-capture-output -n moose python -B scripts/digitize.py
+conda run --no-capture-output -n analysis python -B scripts/digitize.py
 conda run --no-capture-output -n moose python -B scripts/run.py
 conda run --no-capture-output -n moose python -B scripts/run.py --studies
-conda run --no-capture-output -n moose python -B scripts/analyze.py --studies
-conda run --no-capture-output -n moose python -B scripts/plot.py --studies
+conda run --no-capture-output -n analysis python -B scripts/analyze.py --studies
+conda run --no-capture-output -n analysis python -B scripts/plot.py --studies
 ```
 
 Skip extraction when stored references exist. Full Step1_9 study analysis
@@ -486,14 +487,14 @@ extract references:
 
 | Step | Plot-only command |
 | --- | --- |
-| 1.4 | `conda run --no-capture-output -n moose python -B scripts/plot.py` |
-| 1.5 | `conda run --no-capture-output -n moose python -B scripts/plot.py --refine` |
-| 1.6 | `conda run --no-capture-output -n moose python -B scripts/plot.py --zero-thermal --refine` |
-| 1.7 | `conda run --no-capture-output -n moose python -B scripts/plot.py --refine` |
-| 1.8 | `conda run --no-capture-output -n moose python -B scripts/plot.py --refine --literal` |
-| 1.9 | `conda run --no-capture-output -n moose python -B scripts/plot.py --studies` |
+| 1.3 | `conda run --no-capture-output -n analysis python -B scripts/plot.py` |
+| 1.4 | `conda run --no-capture-output -n analysis python -B scripts/plot.py` |
+| 1.5 | `conda run --no-capture-output -n analysis python -B scripts/plot.py --refine` |
+| 1.6 | `conda run --no-capture-output -n analysis python -B scripts/plot.py --zero-thermal --refine` |
+| 1.7 | `conda run --no-capture-output -n analysis python -B scripts/plot.py --refine` |
+| 1.8 | `conda run --no-capture-output -n analysis python -B scripts/plot.py --refine --literal` |
+| 1.9 | `conda run --no-capture-output -n analysis python -B scripts/plot.py --studies` |
 
 The optional flags require the corresponding saved analysis. If only raw
 outputs exist, run that step's `scripts/analyze.py` with the matching flags
-first. Steps1_1–1_2 are material-table workflows; Step1_3 retains its combined
-legacy analysis/plotting operation, described in its linked ReadMe.
+first. Steps 1.1–1.2 produce material tables.

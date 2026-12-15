@@ -5,6 +5,7 @@ excluded using phi=0.01 and 0.99, with interpolated endpoints in the integrals.
 """
 
 import csv
+from functools import partial
 import hashlib
 import json
 import os
@@ -17,7 +18,7 @@ os.environ.setdefault("MPLCONFIGDIR", str(ROOT / ".mplconfig"))
 os.environ.setdefault("XDG_CACHE_HOME", str(ROOT / ".cache"))
 import numpy as np
 
-from thermodynamics import TEMPERATURE, VM, energy, switch
+from thermodynamics import energy, switch
 
 
 def read(path):
@@ -31,7 +32,7 @@ def write_rows(path, rows):
         writer.writerows(rows)
 
 
-def kks_checks(data):
+def kks_checks(data, evaluate_energy, temperature, vm):
     """Reassemble the FE constraints with the same two Gauss points as MOOSE.
 
     KKS kernels impose weighted residuals, not exact nonlinear identities at
@@ -41,14 +42,14 @@ def kks_checks(data):
     dx = np.diff(data["x"])
     residuals = np.zeros((3, len(data)))
     volume = np.r_[dx[0]/2, (dx[:-1]+dx[1:])/2, dx[-1]/2]
-    potential_scale = 8.31446261815324*TEMPERATURE/VM
+    potential_scale = 8.31446261815324*temperature/vm
     for coordinate in (-1/np.sqrt(3), 1/np.sqrt(3)):
         left, right = (1-coordinate)/2, (1+coordinate)/2
         values = {key: left*data[key][:-1]+right*data[key][1:]
                   for key in ("c", "phi", "c_beta", "c_gamma", "w")}
         h = switch(values["phi"])
-        beta = energy("beta", values["c_beta"])[1]
-        gamma = energy("gamma", values["c_gamma"])[1]
+        beta = evaluate_energy("beta", values["c_beta"])[1]
+        gamma = evaluate_energy("gamma", values["c_gamma"])[1]
         errors = np.array([(1-h)*values["c_beta"]+h*values["c_gamma"]-values["c"],
                            (beta-gamma)/potential_scale, (beta-values["w"])/potential_scale])
         residuals[:, :-1] += errors*left*dx/2
@@ -56,8 +57,8 @@ def kks_checks(data):
     maxima = np.max(np.abs(residuals/volume), axis=1)
     h = switch(data["phi"])
     nodal_partition = np.max(np.abs((1-h)*data["c_beta"]+h*data["c_gamma"]-data["c"]))
-    nodal_potential = np.max(np.abs(energy("beta", data["c_beta"])[1]
-                                  -energy("gamma", data["c_gamma"])[1]))*VM
+    nodal_potential = np.max(np.abs(evaluate_energy("beta", data["c_beta"])[1]
+                                  -evaluate_energy("gamma", data["c_gamma"])[1]))*vm
     return dict(weak_partition_residual=float(maxima[0]),
                 weak_potential_equality_residual=float(maxima[1]),
                 weak_potential_definition_residual=float(maxima[2]),
@@ -65,7 +66,10 @@ def kks_checks(data):
                 nodal_potential_discrepancy_J_mol=float(nodal_potential))
 
 
-def analyze_case(name):
+def analyze_case(name, thermo):
+    temperature, vm, interaction = (float(thermo[key]) for key in
+                                    ('T_K', 'Vm_m3_mol', 'beta_interaction_J_mol'))
+    evaluate_energy = partial(energy, temperature=temperature, vm=vm, interaction=interaction)
     history = read(ROOT / "results" / f"{name}.csv")
     end_time = float(history["time"][-1])
     if not np.isclose(end_time, 59400, rtol=0, atol=1e-6):
@@ -111,7 +115,7 @@ def analyze_case(name):
                   interface_edges=edges, max_relative_mass_error=mass_error,
                   c_min=float(np.min(history["c_min"])), c_max=float(np.max(history["c_max"])),
                   phi_min=float(np.min(history["phi_min"])), phi_max=float(np.max(history["phi_max"])),
-                  kks=kks_checks(data))
+                  kks=kks_checks(data, evaluate_energy, temperature, vm))
     np.savetxt(ROOT / "results" / f"{name}_analysis.csv",
                np.column_stack((x*1e6, c, phi, data["c_beta"], data["c_gamma"],
                                 data["w"], flux, diffusivity)), delimiter=",",
@@ -120,8 +124,9 @@ def analyze_case(name):
 
 
 def main():
-    baseline, data, flux, diffusivity = analyze_case("beta_gamma")
-    dictra, li_data, _, _ = analyze_case("dictra_gamma")
+    thermo = json.loads((ROOT / "results/thermodynamic_check.json").read_text())
+    baseline, _, _, _ = analyze_case("beta_gamma", thermo)
+    dictra, li_data, _, _ = analyze_case("dictra_gamma", thermo)
     values = dict(phase_plane=baseline["phase_plane_um"], peak_flux=baseline["peak_flux_1e6_um_s"],
                   D_beta_effective=baseline["D_beta_effective_1e15_m2_s"],
                   D_gamma_effective=baseline["D_gamma_effective_1e15_m2_s"])
@@ -140,12 +145,11 @@ def main():
         li_comparisons.append(dict(c_Zr=float(row["c_Zr"]), paper_x_um=float(row["paper_x_um"]),
                                    PALM_x_um=value, signed_error_um=value-float(row["paper_x_um"]), error_um=error))
     write_rows(ROOT / "results/dictra_comparison.csv", li_comparisons)
-    thermo = json.loads((ROOT / "results/thermodynamic_check.json").read_text())
     inputs = [ROOT / name for name in ("step1_4.i", "scripts/thermodynamics.py", "scripts/analyze.py", "scripts/run.py",
                                        "scripts/digitize.py", "reference/table1.csv",
                                        "reference/fig7_dictra_targets.csv",
                                        "reference/fig7_current_work.csv", "reference/fig7_dictra_gamma.csv")]
-    inputs.append(ROOT.parent / "step1_1_thermo/free_energies.py")
+    inputs.append(ROOT.parent / "step1_1_thermo/scripts/free_energies.py")
     inputs.append(ROOT.parents[3] / "doc/paper_Hirschhorn_2020")
     summary = dict(baseline=baseline, dictra_gamma=dictra, thermodynamics=thermo,
                    paper_comparisons=comparisons, dictra_comparisons=li_comparisons,

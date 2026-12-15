@@ -421,20 +421,20 @@ publication-agreement criteria.
 
 ## 7. Script reference and reproducible usage
 
-Run the following commands **from this step directory**. The existing `moose`
-conda environment supplies Python, NumPy, Pillow, Matplotlib, PETSc/MUMPS, and
-the libraries used by the built `../../../../palm-opt` executable. Extraction
-also needs `pdftocairo` and the local source PDFs. No SciPy installation is
-required. Step1_1 and Step1_2 are imported read-only; analysis also reads the
-completed Step1_6 comparison data.
+Run the commands from this step directory. Use `moose` for solver preparation
+and execution with the built `../../../../palm-opt` and PETSc/MUMPS. Use
+`analysis` with NumPy, Pillow and Matplotlib for extraction, analysis, plotting
+and tests. Extraction also needs `pdftocairo` and the local source PDFs.
+The scripts import the Step 1.1 and 1.2 libraries, and analysis reads the
+completed Step 1.6 comparison data.
 
 Normal workflow, with extraction optional when the stored references are present:
 
 ```bash
-conda run --no-capture-output -n moose python -B scripts/digitize.py
+conda run --no-capture-output -n analysis python -B scripts/digitize.py
 conda run --no-capture-output -n moose python -B scripts/run.py --refine
-conda run --no-capture-output -n moose python -B scripts/analyze.py --refine
-conda run --no-capture-output -n moose python -B scripts/plot.py --refine
+conda run --no-capture-output -n analysis python -B scripts/analyze.py --refine
+conda run --no-capture-output -n analysis python -B scripts/plot.py --refine
 ```
 
 The runner prepares initial data, executes MOOSE, and requires the saved history
@@ -445,30 +445,30 @@ so these programs do not depend on the shell's working directory for file access
 
 | Maintained program/module | Purpose, inputs, outputs or side effects | Exact command or API from this step |
 | --- | --- | --- |
-| `scripts/digitize.py` | Reads Hirschhorn's local PDF; writes original PNG/SVG rasters, source-coordinate CSVs, source guides/exclusions, calibration JSON, reference-only Fig. 3 smoothing and extraction provenance in `reference/`. Does not run a solver or plot. | `conda run --no-capture-output -n moose python -B scripts/digitize.py`; no flags |
-| `scripts/heat.py` | Pure numerical library: mass conversion, conductivity, heat source, burnup correction and independent uniform-composition heat solution. Called by `thermodynamics.py`, `analyze.py` and tests. CLI prints four independent center temperatures; no files. | `conda run --no-capture-output -n moose python -B scripts/heat.py`. API: `from heat import conductivity, power_density, homogeneous_profile`; `conductivity(c, T_K, B)`, `power_density(c, B)`, `homogeneous_profile(r_m, B, c=.22)` |
+| `scripts/digitize.py` | Reads Hirschhorn's local PDF; writes original PNG/SVG rasters, source-coordinate CSVs, source guides/exclusions, calibration JSON, reference-only Fig. 3 smoothing and extraction provenance in `reference/`. Does not run a solver or plot. | `conda run --no-capture-output -n analysis python -B scripts/digitize.py`; no flags |
+| `scripts/heat.py` | Pure numerical library: mass conversion, conductivity, heat source, burnup correction and independent uniform-composition heat solution. Called by `thermodynamics.py`, `analyze.py` and tests. CLI prints four independent center temperatures; no files. | `conda run --no-capture-output -n analysis python -B scripts/heat.py`. API: `from heat import conductivity, power_density, homogeneous_profile`; `conductivity(c, T_K, B)`, `power_density(c, B)`, `homogeneous_profile(r_m, B, c=.22)` |
 | `scripts/thermodynamics.py` | Energy derivatives, common tangents and KKS partition. Reads Step1_1's independent evaluator for checks; writes `initial_conditions.csv`, `initial_equilibrium.csv` and `initialization.json`. Called by `run.py`, `kinetics.py`, `diagnostics.py`, `analyze.py` and tests. | `conda run --no-capture-output -n moose python -B scripts/thermodynamics.py` prepares the baseline only. API: `prepare(nx=1000, output='results')`; `energy(phase, c, T_K)` returns energy and first two composition derivatives in J/m³. The CLI has no flags. |
 | `scripts/run.py` | Prepares fresh initial data, then runs `step1_7.i`. Writes raw CSV profiles/history, Exodus, case metadata, exact command JSON and logs to `results/`; refinement uses `results/refinement/`. Heat checks use `inputs/heat_check.i` and shared `inputs/heat_materials.i`. Jacobian check uses the main input on 20 elements for 10 s. | `conda run --no-capture-output -n moose python -B scripts/run.py --refine`. Separate modes: `--checks-only` or `--jacobian-only`. These modes replace the coupled run; use them separately. |
-| `scripts/diagnostics.py` | Library for finite numeric CSV loading, completed-run/time-profile matching, all/first phase crossings, and weak KKS diagnostics. Reads saved data; writes nothing. Called by `analyze.py` and tests. | `PYTHONPATH=scripts conda run --no-capture-output -n moose python -B -c "from diagnostics import load_completed; print(load_completed('results')[3])"`. APIs: `read(path)`, `profile_at_time(directory, history, time_s)`, `crossings(x, y, target)`, `kks_checks(profile)`. |
-| `scripts/kinetics.py` | Library importing Step1_2 gamma mobilities read-only. Evaluates inherited mixed chemical/thermal mobilities and fluxes at FE Gauss points; writes nothing. Called by `analyze.py`. | `PYTHONPATH=scripts conda run --no-capture-output -n moose python -B -c "from kinetics import evaluate; print(evaluate(.01,.4,.5,950))"`. APIs: `evaluate(ca, cg, phi, T_K, thermal_scale=1)`, `flux_table(profile, thermal_scale=1)`. |
-| `scripts/analyze.py` | Reads completed raw outputs, references, initialization and Step1_6. Writes final/flux profiles, source comparisons, burnup profiles/history, heat balance, zone changes, summary JSON with input hashes, and optional refinement comparisons. Does not run the solver or extract/plot references. | `conda run --no-capture-output -n moose python -B scripts/analyze.py --refine`; omit flag for baseline. `--checks-only` analyzes the five saved stationary heat checks into `results/heat_checks/comparison.csv` and `summary.json`. |
-| `scripts/plot.py` | Reads saved analysis/reference tables and source PNGs. Writes comparison, four-temperature-profile, thermal-history, coupling-profile, and optional refinement PNG/PDF figures; also writes source-pixel overlay PNGs. Does not rerun the solver or extraction. | `conda run --no-capture-output -n moose python -B scripts/plot.py --refine`; omit flag for baseline. `--reference-only` draws only source overlays. |
-| `tests/test_model.py` | Tests pure-component conductivity limits, independent radial heat flux, conserved-composition power identity, energies across temperature branches, missing/invalid data, time/profile mismatch absent/multiple markers, and a zero-exit solver with incomplete output. Temporary files stay under the owning step's `.cache/` and are removed after each test. | `conda run --no-capture-output -n moose python -B -m unittest discover -s tests -v` |
+| `scripts/diagnostics.py` | Library for finite numeric CSV loading, completed-run/time-profile matching, all/first phase crossings, and weak KKS diagnostics. Reads saved data; writes nothing. Called by `analyze.py` and tests. | `PYTHONPATH=scripts conda run --no-capture-output -n analysis python -B -c "from diagnostics import load_completed; print(load_completed('results')[3])"`. APIs: `read(path)`, `profile_at_time(directory, history, time_s)`, `crossings(x, y, target)`, `kks_checks(profile)`. |
+| `scripts/kinetics.py` | Library importing Step1_2 gamma mobilities read-only. Evaluates inherited mixed chemical/thermal mobilities and fluxes at FE Gauss points; writes nothing. Called by `analyze.py`. | `PYTHONPATH=scripts conda run --no-capture-output -n analysis python -B -c "from kinetics import evaluate; print(evaluate(.01,.4,.5,950))"`. APIs: `evaluate(ca, cg, phi, T_K, thermal_scale=1)`, `flux_table(profile, thermal_scale=1)`. |
+| `scripts/analyze.py` | Reads completed raw outputs, references, initialization and Step1_6. Writes final/flux profiles, source comparisons, burnup profiles/history, heat balance, zone changes, summary JSON with input hashes, and optional refinement comparisons. Does not run the solver or extract/plot references. | `conda run --no-capture-output -n analysis python -B scripts/analyze.py --refine`; omit flag for baseline. `--checks-only` analyzes the five saved stationary heat checks into `results/heat_checks/comparison.csv` and `summary.json`. |
+| `scripts/plot.py` | Reads saved analysis/reference tables and source PNGs. Writes comparison, four-temperature-profile, thermal-history, coupling-profile, and optional refinement PNG/PDF figures; also writes source-pixel overlay PNGs. Does not rerun the solver or extraction. | `conda run --no-capture-output -n analysis python -B scripts/plot.py --refine`; omit flag for baseline. `--reference-only` draws only source overlays. |
+| `tests/test_model.py` | Tests pure-component conductivity limits, independent radial heat flux, conserved-composition power identity, energies across temperature branches, missing/invalid data, time/profile mismatch absent/multiple markers, and a zero-exit solver with incomplete output. Temporary files stay under the owning step's `.cache/` and are removed after each test. | `conda run --no-capture-output -n analysis python -B -m unittest discover -s tests -v` |
 
 For any library API above, use `PYTHONPATH=scripts` as in the examples.
 The heat checks, Jacobian check and tests are independent of the coupled run:
 
 ```bash
 conda run --no-capture-output -n moose python -B scripts/run.py --checks-only
-conda run --no-capture-output -n moose python -B scripts/analyze.py --checks-only
+conda run --no-capture-output -n analysis python -B scripts/analyze.py --checks-only
 conda run --no-capture-output -n moose python -B scripts/run.py --jacobian-only
-conda run --no-capture-output -n moose python -B -m unittest discover -s tests -v
+conda run --no-capture-output -n analysis python -B -m unittest discover -s tests -v
 ```
 
 To **regenerate figures from existing analyzed data**, run only:
 
 ```bash
-conda run --no-capture-output -n moose python -B scripts/plot.py --refine
+conda run --no-capture-output -n analysis python -B scripts/plot.py --refine
 ```
 
 If only raw MOOSE outputs exist, first run `scripts/analyze.py --refine`.

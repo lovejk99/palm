@@ -429,9 +429,10 @@ was changed. Calculated outcomes remain in the ReadMes rather than the Plan.
 
 ## 8. Script reference and usage
 
-Run from `step1_9_dp11` in the existing **`moose` conda environment**. It supplies
-Python, NumPy, Pillow, Matplotlib and the libraries required by `palm-opt` with
-PETSc/MUMPS. Extraction additionally needs `pdftocairo` and the local PDF.
+Run from `step1_9_dp11`. Use `moose` for solver preparation and execution
+with `palm-opt` and PETSc/MUMPS. Use `analysis` with NumPy, Pillow and
+Matplotlib for extraction, analysis, plotting and tests. Extraction also
+needs `pdftocairo` and the local PDF.
 The [environment snapshot](results/runtime_environment.json) records versions,
 application hash and repository revision. No package installation or application
 change was needed. Execution logs retain temporary staging paths; scripts resolve
@@ -440,11 +441,11 @@ the installed step and application paths from their own location.
 The complete workflow is:
 
 ```bash
-conda run --no-capture-output -n moose python -B scripts/digitize.py
+conda run --no-capture-output -n analysis python -B scripts/digitize.py
 conda run --no-capture-output -n moose python -B scripts/run.py
 conda run --no-capture-output -n moose python -B scripts/run.py --studies
-conda run --no-capture-output -n moose python -B scripts/analyze.py --studies
-conda run --no-capture-output -n moose python -B scripts/plot.py --studies
+conda run --no-capture-output -n analysis python -B scripts/analyze.py --studies
+conda run --no-capture-output -n analysis python -B scripts/plot.py --studies
 ```
 
 Skip extraction if the stored references exist. The manually transcribed
@@ -455,18 +456,18 @@ raw outputs; other cases and earlier steps are not rewritten.
 
 | Script / module | Function, inputs, outputs or side effects | Invocation / API from the step directory |
 | --- | --- | --- |
-| `scripts/config.py` | Pin conditions, case controls, output paths and synchronization times; imported by extraction, preparation, execution, analysis, plotting and tests; writes nothing | `PYTHONPATH=scripts conda run --no-capture-output -n moose python -B -c "from config import PINS, sync_times; print(PINS['dp11'], sync_times('dp11'))"` |
-| `scripts/digitize.py` | Reads Hirschhorn PDF page 8; writes original embedded JPG, converted PNG, page SVG, source CSVs and provenance JSON under `reference/`; calls `source_curves.py` | `conda run --no-capture-output -n moose python -B scripts/digitize.py`; no flags |
+| `scripts/config.py` | Pin conditions, case controls, output paths and synchronization times; imported by extraction, preparation, execution, analysis, plotting and tests; writes nothing | `PYTHONPATH=scripts conda run --no-capture-output -n analysis python -B -c "from config import PINS, sync_times; print(PINS['dp11'], sync_times('dp11'))"` |
+| `scripts/digitize.py` | Reads Hirschhorn PDF page 8; writes original embedded JPG, converted PNG, page SVG, source CSVs and provenance JSON under `reference/`; calls `source_curves.py` | `conda run --no-capture-output -n analysis python -B scripts/digitize.py`; no flags |
 | `scripts/source_curves.py` | Source-only curve tracing and resolved-star extraction; library used by `digitize.py`; writes coordinate, guide and exclusion CSVs plus extraction metadata | With `PYTHONPATH=scripts`: `from source_curves import extract`; `extract(rgb_array, reference_path)`, where the array is RGB and the path is a `pathlib.Path`; normally call `digitize.py` |
-| `scripts/heat.py` | Retained conductivity/source correlations and independent Kirchhoff initialization; used by preparation, analysis and tests; CLI prints frozen-composition centers without writing data | `conda run --no-capture-output -n moose python -B scripts/heat.py`; APIs `conductivity(c,T_K,B)`, `power_density(c,B,pin='dp11')`, `homogeneous_profile(r_m,b=0,c=.22,pin='dp11')` |
+| `scripts/heat.py` | Retained conductivity/source correlations and independent Kirchhoff initialization; used by preparation, analysis and tests; CLI prints frozen-composition centers without writing data | `conda run --no-capture-output -n analysis python -B scripts/heat.py`; APIs `conductivity(c,T_K,B)`, `power_density(c,B,pin='dp11')`, `homogeneous_profile(r_m,b=0,c=.22,pin='dp11')` |
 | `scripts/thermodynamics.py` | Simplified energies, equilibrium and KKS preparation; reads Step1_1 evaluator; writes initialization/equilibrium CSVs and JSON; used by execution, kinetics, diagnostics, analysis and tests | `conda run --no-capture-output -n moose python -B scripts/thermodynamics.py` prepares the DP-11 baseline; API `prepare(nx=1000,output='results',pin='dp11')`; `energy(phase,c,T_K)` writes nothing |
-| `scripts/kinetics.py` | Independent modified mobilities, FE Gauss-point fluxes and effective gamma diagnostics; imports Step1_2 read only; called by analysis; writes nothing | `PYTHONPATH=scripts conda run --no-capture-output -n moose python -B -c "from kinetics import evaluate; print(evaluate(.02,.3,.6,975))"`; APIs `evaluate(ca,cg,phi,T_K,**modifiers)`, `flux_table(profile)`, `effective(profile)`; modifier keywords match Step1_8 |
-| `scripts/diagnostics.py` | Strict numeric table loading, completed-time/profile matching, phase crossings and weak KKS checks; used by analysis and tests; writes nothing | `PYTHONPATH=scripts conda run --no-capture-output -n moose python -B -c "from diagnostics import load_completed; print(load_completed('results')[3])"`; use `expected_end=24537600` for DP-81; also `read(path)`, `crossings(x,y,level)`, `kks_checks(profile)` |
+| `scripts/kinetics.py` | Independent modified mobilities, FE Gauss-point fluxes and effective gamma diagnostics; imports Step1_2 read only; called by analysis; writes nothing | `PYTHONPATH=scripts conda run --no-capture-output -n analysis python -B -c "from kinetics import evaluate; print(evaluate(.02,.3,.6,975))"`; APIs `evaluate(ca,cg,phi,T_K,**modifiers)`, `flux_table(profile)`, `effective(profile)`; modifier keywords match Step1_8 |
+| `scripts/diagnostics.py` | Strict numeric table loading, completed-time/profile matching, phase crossings and weak KKS checks; used by analysis and tests; writes nothing | `PYTHONPATH=scripts conda run --no-capture-output -n analysis python -B -c "from diagnostics import load_completed; print(load_completed('results')[3])"`; use `expected_end=24537600` for DP-81; also `read(path)`, `crossings(x,y,level)`, `kks_checks(profile)` |
 | `scripts/comparison.py` | Exact piecewise-linear curve norms on the common domain; called by analysis and tests; writes nothing | With `PYTHONPATH=scripts`: `from comparison import curve_l2`; `curve_l2(r_um,calculated,source_r_um,source_values)` returns domain, norms and maximum difference |
 | `scripts/run.py` | Prepares and runs a selected case, sequential independent studies, or Jacobian check; writes raw CSV/Exodus data, case/command/hash JSON and logs; no extraction, analysis or plotting | `conda run --no-capture-output -n moose python -B scripts/run.py`; alternatives `--studies`, `--case mesh_500`, `--case mesh_2000`, `--case time_half`, `--case time_quarter`, `--case dp11`, or `--jacobian-only`; modes are mutually exclusive |
-| `scripts/analyze.py` | Reads completed raw output and stored source coordinates; writes profiles, fluxes, comparison tables, heat diagnostics, source marker brackets and summaries; `--studies` also reads existing Step1_8 baseline and paired refinement | `conda run --no-capture-output -n moose python -B scripts/analyze.py --studies`; omit the flag for DP-11 and two-pin analysis, or use `--case NAME` to analyze one new case |
-| `scripts/plot.py` | Reads saved reference/analysis tables only; writes source overlay and DP-11, two-pin and study figures as PNG/PDF; cache stays in this step | `conda run --no-capture-output -n moose python -B scripts/plot.py --studies`; omit the flag for DP-11/two-pin figures; `--reference-only` draws only the source overlay |
-| `tests/test_model.py` | Eight physical and data-integrity tests; temporary preparation/data files are created inside `.cache/` and removed after testing | `conda run --no-capture-output -n moose python -B -m unittest discover -s tests -v` |
+| `scripts/analyze.py` | Reads completed raw output and stored source coordinates; writes profiles, fluxes, comparison tables, heat diagnostics, source marker brackets and summaries; `--studies` also reads existing Step1_8 baseline and paired refinement | `conda run --no-capture-output -n analysis python -B scripts/analyze.py --studies`; omit the flag for DP-11 and two-pin analysis, or use `--case NAME` to analyze one new case |
+| `scripts/plot.py` | Reads saved reference/analysis tables only; writes source overlay and DP-11, two-pin and study figures as PNG/PDF; cache stays in this step | `conda run --no-capture-output -n analysis python -B scripts/plot.py --studies`; omit the flag for DP-11/two-pin figures; `--reference-only` draws only the source overlay |
+| `tests/test_model.py` | Eight physical and data-integrity tests; temporary preparation/data files are created inside `.cache/` and removed after testing | `conda run --no-capture-output -n analysis python -B -m unittest discover -s tests -v` |
 
 Library-only APIs use `PYTHONPATH=scripts` as shown above. The material input
 files are `inputs/parameters.i`, `inputs/kinetics.i`, `inputs/heat_parameters.i`
@@ -477,7 +478,7 @@ probes; those material formulas are unchanged, and its use is documented there.
 To regenerate every figure from existing analyzed data, run **only**:
 
 ```bash
-conda run --no-capture-output -n moose python -B scripts/plot.py --studies
+conda run --no-capture-output -n analysis python -B scripts/plot.py --studies
 ```
 
 If only raw data exist, run analysis first. Full study analysis requires saved

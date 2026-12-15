@@ -10,7 +10,7 @@ sys.dont_write_bytecode=True
 import numpy as np
 from thermodynamics import R, VM, switch, alpha_beta_switch
 ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT.parent/'step1_2_gamma_kinetics'))
+sys.path.insert(1,str(ROOT.parent/'step1_2_gamma_kinetics/scripts'))
 from gamma_mobilities import evaluate as gamma_evaluate
 
 

@@ -179,7 +179,7 @@ Vm_value = 1.249e-5
   nl_max_its = 30
   nl_rel_tol = 1e-9
   nl_abs_tol = 1e-11
-  end_time = 432000
+  end_time = 936000
   dtmax = 1800
   [TimeStepper]
     type = IterationAdaptiveDT

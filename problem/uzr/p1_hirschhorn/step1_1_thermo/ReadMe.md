@@ -31,7 +31,7 @@ Only simplified γ mixing terms use `Tref_value = 1010 K`; all unary terms use a
 temperature. Original β uses 27000 J/mol, as required in this step.
 
 The one-element input exposes unary energies, phase energies and their first two
-composition derivatives using `MaterialRealAux`. `free_energies.py` evaluates the
+composition derivatives using `MaterialRealAux`. `scripts/free_energies.py` evaluates the
 phase equations with analytic composition derivatives.
 
 **Re-verified against Appendix A on 2026-11-02:**
@@ -53,18 +53,26 @@ molar-versus-volume chemical-potential units in [qa.md](qa.md).
 These results verify source consistency and implementation; they do not validate
 the alloy phase diagram. Diffusion and KKS validation remain in later steps.
 
-Run the source and boundary verification from this directory:
+## Script reference and usage
+
+Run the commands from this step directory. Use the built PALM executable and
+its Open MPI module in `moose` for material sampling. Use `analysis` with NumPy
+to regenerate the comparison tables from the saved samples.
 
 ```bash
 module load openmpi/5.0.10
-conda run --no-capture-output -n moose python -B run.py --verify-unaries
+conda run --no-capture-output -n moose python -B scripts/run.py --verify-unaries
+conda run --no-capture-output -n analysis python -B scripts/analyze.py --verify-unaries
 ```
 
-Omit `--verify-unaries` for the normal three-point, 45-check workflow.
-**All generated files are stored inside this Step 1.1 directory**: routine output
-in `results/`, this re-verification's CSV comparisons, raw MOOSE output and logs in
-`results/reverification/`, and any MOOSE `.jitcache/`. The
-[verification summary](results/reverification/verification_summary.json) records
-results, tolerances and input/source hashes. The audit reads `doc/unary_audit/`
-without writing results there. The common-tangent explanation is in `qa.md`. Runs use the
-existing `palm-opt` and conda environment `moose`; no packages were changed.
+Omit `--verify-unaries` from both commands for the three-point workflow.
+Skip the runner when the sampled CSVs already exist. This step produces
+numerical tables. All generated files, including raw samples, logs, and
+provenance, stay in `results/` or `results/reverification/`. MOOSE may also
+write `.jitcache/`. The unary audit reads the shared `doc/unary_audit/` sources.
+
+| Script or module | Inputs, purpose, and outputs | Command or API |
+| --- | --- | --- |
+| `scripts/run.py` | Samples the material properties in `step1_1.i`. Writes point CSVs and solver logs. Exposes the case points read by `scripts/analyze.py`. | `conda run --no-capture-output -n moose python -B scripts/run.py`. Add `--verify-unaries` to sample 15 points in `results/reverification/`. |
+| `scripts/analyze.py` | Compares saved samples to Python. Writes `comparison.csv`. For unary verification it calls the shared source audit and writes source-audit outputs, `unary_comparison.csv` and `verification_summary.json`. | `conda run --no-capture-output -n analysis python -B scripts/analyze.py`. Add `--verify-unaries` for the 15-point data. |
+| `scripts/free_energies.py` | Evaluates energy density and its first two composition derivatives in J/m³ from phase, Zr fraction and temperature in K. Used by the shared unary audit, Step 1.1 analysis, Step 1.3 analysis and thermodynamic modules in Steps 1.4–1.9. Returns values without writing files. | `PYTHONPATH=scripts conda run --no-capture-output -n analysis python -B -c "from free_energies import evaluate; print(evaluate('simplified_gamma', .22, 950))"` |

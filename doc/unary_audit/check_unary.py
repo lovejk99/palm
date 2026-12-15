@@ -1,6 +1,6 @@
 """Audit Appendix A and the implemented unary functions against official PURE5.
 
-Run from any directory with conda run -n moose python -B check_unary.py.
+Run from any directory with conda run -n analysis python -B check_unary.py.
 The source is the Linux/PURE5 content of Thermo-Calc's official pure5.zip.
 No model files or simulation results are rewritten by this audit.
 """
@@ -85,7 +85,7 @@ def main(output_dir=None):
     output_dir = HERE if output_dir is None else Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     spec = importlib.util.spec_from_file_location(
-        "step1_1_energies", ROOT / "problem/uzr/p1_hirschhorn/step1_1_thermo/free_energies.py")
+        "step1_1_energies", ROOT / "problem/uzr/p1_hirschhorn/step1_1_thermo/scripts/free_energies.py")
     energy = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(energy)
     moose = (ROOT / "problem/uzr/p1_hirschhorn/step1_1_thermo/step1_1.i").read_text()

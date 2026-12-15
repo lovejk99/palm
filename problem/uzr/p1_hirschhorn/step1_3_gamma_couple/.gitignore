@@ -2,8 +2,7 @@
 !reference/*.csv
 !reference/methods.txt
 
-# Runtime output and caches are regenerated locally.
-results/
+# Runtime caches are regenerated locally.
 .jitcache/
 .mplconfig/
 .cache/
