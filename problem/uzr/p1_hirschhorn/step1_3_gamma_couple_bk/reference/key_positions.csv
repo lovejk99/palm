@@ -1,0 +1,8 @@
+# Li 2010 Fig. 5b, PDF page 5; vector-art digitization.
+# x_um: micrometres relative to the figure's zero; x_U: U mole fraction.
+# Estimated reading uncertainty: 10 um in x, 0.01 in x_U; not experimental error bars.
+# Axis bounds (PDF pt): left=95.46875, right=243.60546875, top=553.640625, bottom=701.78125.
+x_U,paper_x_um,reading_uncertainty_um
+0.1,-184.96752573685558,10.0
+0.5,-6.912032178521514,10.0
+0.8,279.83488422532076,10.0

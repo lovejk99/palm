@@ -1,0 +1,4 @@
+__pycache__/
+.jitcache/
+# Preserve the stored figure readings for analysis.
+!reference/li_fig2_1100K.csv

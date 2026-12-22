@@ -1,0 +1,69 @@
+{
+  "source": "Hirschhorn (2019), A study of constituent redistribution in U\u2013Zr fuels using quantitative phase-field modeling and sensitivity analysis; Fig. 5; PDF p. 8 / journal p. 150",
+  "raster_size": [
+    1033,
+    764
+  ],
+  "radial_tick_pixels": [
+    140.5,
+    317,
+    493,
+    669,
+    845
+  ],
+  "fraction_tick_pixels": [
+    15.5,
+    123.5,
+    232,
+    340.5,
+    449.5,
+    558
+  ],
+  "temperature_tick_pixels": [
+    82,
+    154,
+    227,
+    299,
+    372,
+    444,
+    516
+  ],
+  "x_fit": [
+    2.8392949390575413,
+    -399.48847546146226
+  ],
+  "fraction_fit": [
+    -0.001842587091219943,
+    1.0279012016345133
+  ],
+  "temperature_fit": [
+    -0.13813467083858275,
+    711.3220001051416
+  ],
+  "zr_points": 603,
+  "phase_points": {
+    "alpha": 416,
+    "beta": 758,
+    "gamma": 723
+  },
+  "temperature_points": 466,
+  "resolved_PIE_stars": 118,
+  "zr_radius_domain_um": [
+    9.369995762823692,
+    2161.55555956844
+  ],
+  "zr_max_gap_um": 62.46448865926595,
+  "guides": "Manual source-image positions, used only to locate ink. Values come from retained ink pixels. Ordinary groups wider than 11 pixels or clipped at the corridor edge are rejected. Steep source segments x=499..519, 626..640 and 872..897 permit 65 pixels within +/-40 pixels; nearly vertical x=504..509 permits 130 within +/-120. Overlapping experimental symbols limit local accuracy.",
+  "temperature_method": "Grey pixels isolated from dark or colored ink; a source-only approximate parabola locates a corridor, and local outlier rejection removes axis/glyph contamination. Coordinates come from pixels, not the guide.",
+  "PIE_method": "15 by 15 source star template at (179,351); foreground overlap >=0.78 and score >=0.78; suppress centers within 7 pixels. Resolved subset only.",
+  "reading_estimates": {
+    "radius_um": 5,
+    "atom_fraction": 0.01,
+    "temperature_K": 0.5
+  },
+  "limitations": "Graphical reading estimates, not experimental uncertainties or agreement criteria; gaps are retained and shown by the overlay.",
+  "source_pdf_sha256": "919d62835a4b938a319770072b3efefcb4bac2df89ac83e36455bffee542712c",
+  "original_embedded_raster": "hirschhorn_fig5_original.jpg",
+  "original_embedded_raster_sha256": "439ed50c3c0e45cc5765d5f4e362d089af9abfc66f173c81b6b885f1b97286f5",
+  "source_raster_sha256": "d7b55c03d9e285d04a5b153c2759cb6536780efb6db9fbaf7905c014f2eeda63"
+}

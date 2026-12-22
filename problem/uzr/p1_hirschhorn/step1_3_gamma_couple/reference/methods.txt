@@ -1,0 +1,96 @@
+Step 1.3 provenance and interpretation
+====================================
+
+Sources
+-------
+Li et al., J. Nucl. Mater. 407 (2010) 220-227,
+DOI 10.1016/j.jnucmat.2010.10.035, Fig. 5b (journal p.224 / PDF page 5).
+The local source is palm/doc/paper_Li_2010. Figure labels give 1223 K,
+120 hours, Zr and 87 at.% U. Symbols reproduce Muller [27], Z. Metallk.
+50 (1960) 652-660; that original experimental article was not consulted.
+Li section 4 identifies Chevalier et al. [25] as its U-Zr thermodynamics.
+
+step1_3.i copies the local-T original_gamma energy of Step 1.1 and the
+Q_U_gamma, Q_Zr_gamma, beta_U_gamma, beta_Zr_gamma and M_c_gamma expressions
+of Step 1.2. Only the free-energy material type changes to AD. The uranium
+unary expression is specialized to its high-temperature branch, valid at
+1223 K. The fixed molar volume is 1.249e-5 m^3/mol; it cancels from the
+single-phase interdiffusivity M_c_gamma*f_cc when used consistently.
+
+Independent reference extraction
+--------------------------------
+The source figure has vector paths. Recreate the archived page with:
+  pdftocairo -f 5 -l 5 -svg ../../../../doc/paper_Li_2010 reference/li_fig5_page.svg
+  pdftoppm -f 5 -l 5 -scale-to 2400 -png -singlefile ../../../../doc/paper_Li_2010 reference/li_fig5_page
+Then run: conda run --no-capture-output -n moose python -B digitize.py
+Commands above are run from the Step 1.3 directory, one level above this file.
+
+digitize.py transforms the SVG paths into page coordinates, calibrates the
+panel's -8..8 distance axis (100 um per tick unit) and 0..0.9 U-fraction axis,
+and selects the 25 complete red experimental symbols. It excludes the legend
+and clipped terminal symbols. Symbol centers are midpoint bounding boxes;
+coordinate and value columns are retained in muller_fig5b.csv. The black
+published calculation is extracted separately for plotting, never substituted
+for measurements. Neither extraction reads model results or material values.
+The three targets use linear interpolation between adjacent bracketing symbols.
+Reading uncertainties of 10 um and 0.01 atom fraction are figure-reading
+estimates, not errors reported by Muller. They do not provide a complete
+uncertainty for an interpolated crossing, which also depends on the local
+slope, composition-reading error and interpolation between measured symbols.
+No experimental acceptance threshold is inferred from these estimates.
+
+Correction of the earlier acceptance labels (2026-11-06)
+-------------------------------------------------------
+The former reference file mixed extracted positions with agent-selected
+planning thresholds: 25% of absolute reference position at U=0.1 and 0.8,
+and 10 um at U=0.5. These gave limits 46.24, 10.00 and 69.96 um and hence
+the labels PASS, FAIL, PASS for errors 39.84, 14.52 and 60.23 um.
+The arithmetic was correct, but the thresholds had no documented experimental
+or application-accuracy basis. They cannot justify scientific acceptance.
+The source CSV now omits the tolerance column. Analysis reports signed and
+absolute position errors plus absolute error divided by the common measured
+0.1-to-0.8 width (464.80 um). The resulting percentages are 8.57%, 3.12% and
+12.96%; these are descriptive errors, not replacement pass/fail thresholds.
+The prior files are retained in results/archive_tolerances_2026_11_06/.
+
+Numerical model and checks
+--------------------------
+Unknowns: c_gamma (Zr atom fraction) and w=df/dc_gamma (J/m^3).
+dc_gamma/dt = div(M_c_gamma*grad(w)); no gradient penalty, no thermal term.
+Natural zero flux at both boundaries conserves total Zr. Initial tanh scale
+is 2 um; the 0.999 pure-Zr approximation avoids the logarithmic singularity.
+Nonlinear damping confines Newton iterates to 0<c_gamma<1 without clipping
+the converged solution. PETSc's maximum line-search step is raised to 1e20
+because its default 1e8 truncates the initial SI chemical-potential update.
+Residual scaling includes off-diagonal blocks of the split system.
+
+Baseline: 1000 elements, BDF2, adaptive time step from 0.1 s, maximum 1800 s.
+Resolution check: same input with Mesh/nx=2000 and Executioner/dtmax=900.
+Both end at 432000 s. The refinement changes key positions by <0.01 um.
+results/startup_attempt.log preserves the failed default-step-limit trial;
+results/run.log and results/refined.log are the successful final simulations.
+
+Boltzmann-Matano inversion uses u=1-c_gamma, increasing from left to right:
+  x_M = integral x du / (u_right-u_left)
+  D(u) = -integral_{u_left}^u (x-x_M) du / (2*t*du/dx)
+Trapezoidal integration and centered finite differences are used directly on
+the computed nodes. The check covers 0.2<=c_gamma<=0.9; flat tails make the
+derivative inversion ill-conditioned. Finite-domain tails at 120 h have
+c_left=0.998336 and c_right=0.130324, explaining why the recovered plane is
+not exactly the initial contact. The maximum diffusivity error is 2.20%.
+The comparison diffusivity uses the independent Step 1.1/1.2 Python material
+evaluations, with all imports configured to suppress external bytecode files.
+
+Status
+------
+Numerical checks pass. Experimental acceptance is not established because a
+justified acceptance criterion is pending. The U=0.5 crossing differs by
+14.52 um and is the closest of the three selected crossings; the other
+errors are 39.84 and 60.23 um. The U=0.5 crossing is not the definition of
+the Matano plane. No alignment or fitting is used.
+Quaini energy plus Li mobility produces a 364.74 um 10-80% width versus
+464.80 um in the measurements. The squared width ratio 0.616 is only an
+approximate overall diffusivity scale, not a replacement for D(c).
+Different thermodynamics are an identified model difference, not proof that
+they alone explain the residual experimental discrepancy. Full paper
+validation is not claimed, and no parameter change is made to force agreement.

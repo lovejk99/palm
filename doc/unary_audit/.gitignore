@@ -1,0 +1,7 @@
+# Preserve the exact downloaded source and the numerical audit record.
+!pure5.zip
+!audit_results.json
+!coefficient_checks.csv
+
+# PDF text/image extractions can be regenerated from doc/paper_*.
+__pycache__/

@@ -1,0 +1,26 @@
+{
+  "source": "Thermo-Calc pure5.zip, linux/PURE5, PURE5.1 (June 2010)",
+  "downloaded_utc": "2026-10-28",
+  "checks": 56,
+  "checks_passed": 56,
+  "max_error_J_mol": 0.0,
+  "phase_crossings": {
+    "alpha_U_to_beta_U_K": 942.0248704164921,
+    "beta_U_to_gamma_U_K": 1048.9867269347874,
+    "alpha_Zr_to_beta_Zr_K": 1138.996891842919
+  },
+  "branch_jumps_J_mol": {
+    "alpha_U": -0.00017882347310660407,
+    "beta_U": 0.0005608605788438581,
+    "gamma_U": 0.0005173398385522887
+  },
+  "beta_minus_alpha_U_at_941_5_K_J_mol": 1.5555933598589036,
+  "max_alpha_branch_difference_900_1020_K_J_mol": 2.2896632378251525,
+  "max_alpha_branch_difference_at_K": 1020.0,
+  "file_sha256": {
+    "pure5.zip": "8a2ac1c2095077423381a4d92dacb500e4b29e45265a2759bba6029bb0433f23",
+    "PURE5setup.TDB": "08b870cec3ee98cae8dd1c7f5fdee0de98ef165350acb209323d1134a19d9928",
+    "PURE5param.TDB": "ebd28fedb22060dfc4d334ad9a86dd793b6b153495553279be45a478ed2a14ae",
+    "PURE5funct_SEQ.TDB": "d93c83bb63cc2b5aa33d5880038b95637a1df8ed2f72020fcd266b8e716c4327"
+  }
+}

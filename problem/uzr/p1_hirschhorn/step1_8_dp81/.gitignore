@@ -1,0 +1,6 @@
+.jitcache/
+.cache/
+.mplconfig/
+__pycache__/
+*.pyc
+reference/*_page.svg

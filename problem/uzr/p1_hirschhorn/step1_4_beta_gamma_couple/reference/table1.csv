@@ -1,0 +1,5 @@
+quantity,unit,experiment,paper_simulation
+phase_plane,um,263,260
+peak_flux,1e-6_um_per_s,40,41
+D_beta_effective,1e-15_m2_per_s,60,67
+D_gamma_effective,1e-15_m2_per_s,30,33

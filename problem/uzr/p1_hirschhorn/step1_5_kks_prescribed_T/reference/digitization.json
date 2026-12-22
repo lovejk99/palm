@@ -1,0 +1,48 @@
+{
+  "source": "Hirschhorn 2019 Fig. 3, journal p. 148 / PDF page 6",
+  "raster_size": [
+    1033,
+    762
+  ],
+  "radial_tick_pixels": [
+    141,
+    316.5,
+    493,
+    668.5,
+    844.5
+  ],
+  "phase_tick_pixels": [
+    15.5,
+    124,
+    232,
+    340.5,
+    448.5,
+    556
+  ],
+  "temperature_tick_pixels": [
+    76,
+    202.5,
+    329,
+    455.5
+  ],
+  "x_fit": [
+    2.842522324061767,
+    -400.5107490652318
+  ],
+  "phase_fit": [
+    -0.001849646099498611,
+    1.0291529216315611
+  ],
+  "temperature_fit": [
+    -0.1581027667984183,
+    712.0158102766799
+  ],
+  "temperature_reading_uncertainty_K": 0.5,
+  "position_reading_uncertainty_um": 5,
+  "fraction_reading_uncertainty": 0.01,
+  "temperature_pixels": 498,
+  "prescribed_center_K": 979.5002186806572,
+  "prescribed_surface_K": 900.15,
+  "temperature_adjustments": "Even quartic reconstruction; T(R)=627 C; see temperature_smoothing.json",
+  "comparison_type": "published full-model predictions, not experimental phase data"
+}

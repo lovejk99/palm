@@ -1,0 +1,10 @@
+# Keep the fixed reference data required by run.py despite global CSV/TXT rules.
+!reference/*.csv
+!reference/methods.txt
+
+# Runtime output and caches are regenerated locally.
+results/
+.jitcache/
+.mplconfig/
+.cache/
+__pycache__/
