@@ -1,0 +1,10 @@
+[
+  "/home/mzw/opt/moose_projects/palm/palm-opt",
+  "-i",
+  "step2_1.i",
+  "Mesh/nx=2000",
+  "conductivity_file=results/refinement/conductivity.csv",
+  "Outputs/file_base=results/refinement/heat",
+  "--color",
+  "off"
+]

@@ -1,0 +1,63 @@
+{
+  "case": "baseline",
+  "nx": 2000,
+  "qdot_W_m3": 1563935850.5698106,
+  "k_center_W_m_K": 15.37523566444772,
+  "k_range_W_m_K": [
+    14.74930108133267,
+    37.71378799636725
+  ],
+  "center_K": 976.6504950937107,
+  "surface_K": 900.0,
+  "rise_K": 76.65049509371067,
+  "T_range_K": [
+    900.0,
+    976.6504950937107
+  ],
+  "center_integral_K": 976.6504901981415,
+  "center_trapezoid_10001_K": 976.6504903928286,
+  "center_minus_integral_K": 4.895569190921378e-06,
+  "max_node_difference_K": 3.800617753313418e-05,
+  "heat": {
+    "line_power_W_m": 23136.0,
+    "source_W_m": 23135.99999999997,
+    "source_minus_power_W_m": -2.9103830456733704e-11,
+    "outward_W_m": 23130.73585242934,
+    "outward_minus_power_W_m": -5.264147570658679,
+    "reconstructed_outward_W_m": 23130.73585237915,
+    "weak_surface_reaction_W_m": 23136.000000060776,
+    "reaction_minus_power_W_m": 6.077607395127416e-08,
+    "free_node_max_residual_W_m": 7.987546268850565e-08
+  },
+  "paper": {
+    "fig5b_center_K": 976.6501912290701,
+    "fig5b_last_K": 900.1008169152014,
+    "fig5b_vertices": 75,
+    "u_start": 0.0,
+    "u_end": 0.9989821300456876,
+    "coverage": 0.9989821300456876,
+    "center_difference_K": 0.0003038646406139378,
+    "rms_K": 0.013595893441261438,
+    "max_abs_K": 0.04452728326077704,
+    "u_max_abs": 0.383,
+    "visible": {
+      "u_b": 0.9989821098809523,
+      "coverage": 0.9989821098809523,
+      "integral_drop_K": 76.54691210667032,
+      "fig5b_drop_K": 76.54937226517075,
+      "difference_K": -0.002460158500426246,
+      "rms_K": 0.012936103390271188,
+      "max_abs_K": 0.047248664614890856
+    },
+    "fig5c": {
+      "vertices": 202,
+      "clipped": 0,
+      "u_last": 0.9989821098809523,
+      "unresolved_width_um": 2.2088215583335904,
+      "drop_to_last_original_K": 76.54691210667052,
+      "last_knot_shift_effect_to_original_end_K": 9.221347383459033e-06,
+      "model_outer_annulus_drop_K": 0.10356887012345281,
+      "model_drop_above_visible_limit_K": 0.10356887012345281
+    }
+  }
+}

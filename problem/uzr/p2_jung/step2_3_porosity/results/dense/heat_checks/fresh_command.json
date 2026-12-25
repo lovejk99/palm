@@ -1,0 +1,11 @@
+[
+  "/home/mzw/opt/moose_projects/palm/palm-opt",
+  "-i",
+  "inputs/heat_check.i",
+  "Mesh/nx=1000",
+  "phase_porosity=0",
+  "fixed_porosity=0.0",
+  "Outputs/file_base=results/dense/heat_checks/fresh",
+  "--color",
+  "off"
+]

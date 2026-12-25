@@ -1,0 +1,34 @@
+{
+  "case": "constant",
+  "nx": 2000,
+  "qdot_W_m3": 1563935850.5698106,
+  "k_center_W_m_K": 25.0,
+  "k_range_W_m_K": [
+    25.0,
+    25.0
+  ],
+  "center_K": 973.6442046162805,
+  "surface_K": 900.0,
+  "rise_K": 73.64420461628049,
+  "T_range_K": [
+    900.0,
+    973.6442046162805
+  ],
+  "center_integral_K": 973.6441752674817,
+  "center_trapezoid_10001_K": 973.6441752674818,
+  "center_minus_integral_K": 2.9348798761930084e-05,
+  "max_node_difference_K": 2.9348798761930084e-05,
+  "heat": {
+    "line_power_W_m": 23136.0,
+    "source_W_m": 23135.99999999997,
+    "source_minus_power_W_m": -2.9103830456733704e-11,
+    "outward_W_m": 23130.21648220853,
+    "outward_minus_power_W_m": -5.78351779147124,
+    "reconstructed_outward_W_m": 23130.21648217783,
+    "weak_surface_reaction_W_m": 23136.000000057287,
+    "reaction_minus_power_W_m": 5.7287252275273204e-08,
+    "free_node_max_residual_W_m": 6.139089236967266e-08
+  },
+  "analytic_center_K": 973.6441752674818,
+  "max_node_minus_analytic_K": 2.9348798648243246e-05
+}

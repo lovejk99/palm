@@ -1,0 +1,19 @@
+{
+  "case": "na50",
+  "mesh": "refinement",
+  "nx": 2000,
+  "initial_dt_s": 5.0,
+  "dtmax_s": 50000.0,
+  "end_time_s": 24537600.0,
+  "final_burnup": 0.036,
+  "checkpoints_s": [
+    0.0,
+    6816000.0,
+    10224000.0,
+    24537600.0
+  ],
+  "c0": 0.23,
+  "phase_porosity": true,
+  "fixed_porosity": null,
+  "sodium": 0.5
+}

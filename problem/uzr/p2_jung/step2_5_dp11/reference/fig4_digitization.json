@@ -1,0 +1,348 @@
+{
+  "paper": "Jung, Kim and Chang (2025), Annals of Nuclear Energy 224, 111679",
+  "doi": "10.1016/j.anucene.2025.111679",
+  "pdf_page": 6,
+  "figure": "4",
+  "pdf_sha256": "4d80a5fd50d69d013d35c53221c9c50daa8932807c1582dc59b127b356c8b49c",
+  "image": "jung_fig4.jpg",
+  "image_sha256": "5c17fc8823d803a8f05090a4e7c4e38782957580999814b1a89f6cd4f95879e6",
+  "stream": 1,
+  "shape": [
+    842,
+    955,
+    3
+  ],
+  "axes": {
+    "x_px": [
+      94.5,
+      241.0,
+      387.5,
+      534.0,
+      680.5,
+      827.5
+    ],
+    "y_px": [
+      596.0,
+      491.5,
+      387.0,
+      282.5,
+      178.0,
+      73.5
+    ],
+    "ticks": [
+      0.0,
+      0.2,
+      0.4,
+      0.6000000000000001,
+      0.8,
+      1.0
+    ],
+    "radius_m": 0.00217,
+    "origin": "Upper left, zero-based pixels. Both ordinates are fractions."
+  },
+  "zone_x_px": [
+    476.0,
+    624.0
+  ],
+  "zone_u": [
+    0.5204638472032742,
+    0.7223738062755798
+  ],
+  "black_windows": [
+    [
+      106,
+      113,
+      338,
+      345
+    ],
+    [
+      128,
+      135,
+      338,
+      345
+    ],
+    [
+      318,
+      322,
+      328,
+      335
+    ],
+    [
+      351,
+      459,
+      310,
+      331
+    ],
+    [
+      460,
+      464,
+      311,
+      344
+    ],
+    [
+      465,
+      468,
+      320,
+      395
+    ],
+    [
+      479,
+      506,
+      428,
+      473
+    ],
+    [
+      507,
+      514,
+      452,
+      517
+    ],
+    [
+      515,
+      519,
+      480,
+      533
+    ],
+    [
+      522,
+      525,
+      549,
+      565
+    ],
+    [
+      549,
+      554,
+      586,
+      591
+    ],
+    [
+      568,
+      604,
+      583,
+      591
+    ],
+    [
+      616,
+      621,
+      467,
+      535
+    ],
+    [
+      627,
+      642,
+      472,
+      498
+    ],
+    [
+      643,
+      702,
+      481,
+      492
+    ],
+    [
+      741,
+      754,
+      499,
+      539
+    ],
+    [
+      755,
+      797,
+      525,
+      593
+    ],
+    [
+      808,
+      827,
+      576,
+      593
+    ]
+  ],
+  "method": "Midpoint of longest qualifying vertical run. RGB masks in digitize.py. Keep runs of at least four columns. No filling gaps.",
+  "exclusions": "Frame, key, vertical zone bands at x=474..478 and 622..626, obscured Zr and hidden red trace. PIE coordinates read separately.",
+  "uncertainty": "Visual scale about 2 px each way, up to 3 px for touching squares. Greater ambiguity at steep transitions and overlaps.",
+  "paths": {
+    "eta_alpha": {
+      "csv_sha256": "07813997bc29381a76a2f1390fe3f4a0eeaef10177f0e38c80a578e28c67233d",
+      "vertices": 382,
+      "spans_px": [
+        [
+          434,
+          473
+        ],
+        [
+          479,
+          600
+        ],
+        [
+          603,
+          621
+        ],
+        [
+          627,
+          827
+        ]
+      ],
+      "coverage": 0.5156889495225102
+    },
+    "eta_beta": {
+      "csv_sha256": "d5565d8f64c501a76030a22e90e825acc7f047e9654d0d2a54c58a85786c7474",
+      "vertices": 706,
+      "spans_px": [
+        [
+          97,
+          473
+        ],
+        [
+          479,
+          499
+        ],
+        [
+          501,
+          610
+        ],
+        [
+          613,
+          621
+        ],
+        [
+          627,
+          815
+        ]
+      ],
+      "coverage": 0.9563437926330149
+    },
+    "phi": {
+      "csv_sha256": "bd616d5cd9f6ea6bc41ee62a85626b61156c5697015484ce3d08c7bd5bd79ab1",
+      "vertices": 721,
+      "spans_px": [
+        [
+          97,
+          473
+        ],
+        [
+          479,
+          621
+        ],
+        [
+          627,
+          827
+        ]
+      ],
+      "coverage": 0.9795361527967258
+    },
+    "c": {
+      "csv_sha256": "3915b63370ee89a34b623dba60305370f3f86e3d062a989751622797099b830b",
+      "vertices": 371,
+      "spans_px": [
+        [
+          106,
+          113
+        ],
+        [
+          128,
+          135
+        ],
+        [
+          318,
+          322
+        ],
+        [
+          351,
+          468
+        ],
+        [
+          479,
+          519
+        ],
+        [
+          522,
+          525
+        ],
+        [
+          568,
+          589
+        ],
+        [
+          599,
+          604
+        ],
+        [
+          616,
+          621
+        ],
+        [
+          627,
+          702
+        ],
+        [
+          741,
+          797
+        ],
+        [
+          808,
+          827
+        ]
+      ],
+      "coverage": 0.48976807639836284
+    },
+    "pie": {
+      "csv_sha256": "a751030654642369c64e138bd2b5a5073c3b50049bb2bc420e5aeeeb55afe067",
+      "vertices": 77,
+      "candidates": 85,
+      "rejected_xy_and_support_px": [
+        [
+          118.5,
+          355.5,
+          8.0,
+          1.5
+        ],
+        [
+          156.5,
+          343.5,
+          2.0,
+          12.0
+        ],
+        [
+          197.0,
+          349.5,
+          0.5,
+          12.0
+        ],
+        [
+          199.0,
+          342.5,
+          0.0,
+          12.0
+        ],
+        [
+          219.5,
+          349.5,
+          1.0,
+          12.0
+        ],
+        [
+          237.5,
+          351.5,
+          1.0,
+          12.0
+        ],
+        [
+          252.5,
+          349.5,
+          2.0,
+          12.0
+        ],
+        [
+          310.0,
+          334.5,
+          0.5,
+          12.0
+        ]
+      ],
+      "selection": "At least three exposed pixels along one edge in each direction. Compare the two 12 by 2 px strips at the edge of a 14 px square.",
+      "method": "Manual square-center readings. Use visible edges and the 14 px symbol width. Exclude unresolved overlaps. No inferred multiplicities.",
+      "source": "Chang et al. (1994), Fig. II.3, as replotted in Jung Fig. 4. Resolved subset only."
+    }
+  }
+}

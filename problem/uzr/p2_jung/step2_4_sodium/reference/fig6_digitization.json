@@ -1,0 +1,386 @@
+{
+  "paper": "Jung et al. (2025), Annals of Nuclear Energy 224, 111679",
+  "doi": "10.1016/j.anucene.2025.111679",
+  "pdf_page": 8,
+  "pdf_sha256": "4d80a5fd50d69d013d35c53221c9c50daa8932807c1582dc59b127b356c8b49c",
+  "svg_sha256": "46b988f5c1281ccb8d335c254e392ec6b73214b9f1c3216164c9515610034cf7",
+  "radius_m": 0.00217,
+  "dpi": 432,
+  "renderer": "pdftocairo version 22.02.0",
+  "method": "Cairo SVG page points, y downward. Apply matrix to local pairs, calibrate first and last ticks. Snap u=0 within 1e-6.",
+  "exclusions": "Select by panel, stroke, dash and horizontal span. Keep the solid black Baseline. Omit legend samples. Retain paths through dashes and overlaps. Fig. 5c clip stored separately.",
+  "uncertainty": "SVG quantization about 1/256 point. Half-stroke widths are visual scales only.",
+  "panels": {
+    "6a": {
+      "u_ticks": [
+        0.0,
+        0.2,
+        0.4,
+        0.6000000000000001,
+        0.8,
+        1.0
+      ],
+      "x_pt": [
+        100.69140614622471,
+        131.39843735140795,
+        162.1054685555924,
+        192.8124999737781,
+        223.51953117196985,
+        254.23046884428322
+      ],
+      "ordinate_ticks": [
+        0.0,
+        0.09999999999999999,
+        0.19999999999999998,
+        0.3,
+        0.39999999999999997,
+        0.49999999999999994,
+        0.6
+      ],
+      "y_pt": [
+        182.4648432804665,
+        162.44531285148793,
+        142.4218749523828,
+        122.39843727227284,
+        102.37500037916045,
+        82.35546894418913,
+        62.33203104907918
+      ],
+      "units": "fraction (axis says at.%)",
+      "crop_origin_px": [
+        445,
+        312
+      ],
+      "px_per_svg_pt": 6.007297455298047,
+      "png_frame_offset_px": [
+        -0.4575522369221403,
+        -2.5485166480312955
+      ]
+    },
+    "6b": {
+      "u_ticks": [
+        0.0,
+        0.2,
+        0.4,
+        0.6000000000000001,
+        0.8,
+        1.0
+      ],
+      "x_pt": [
+        354.9453120772083,
+        385.6523434954939,
+        416.36328094881213,
+        447.0703123657993,
+        477.7773435691847,
+        508.48828123250905
+      ],
+      "ordinate_ticks": [
+        900.0,
+        920.0,
+        940.0,
+        960.0,
+        980.0,
+        1000.0
+      ],
+      "y_pt": [
+        182.4648432804665,
+        158.43750014116253,
+        134.4140624679899,
+        110.38671832668834,
+        86.35937518738437,
+        62.33203104907918
+      ],
+      "units": "K",
+      "crop_origin_px": [
+        1940,
+        312
+      ],
+      "px_per_svg_pt": 6.007297455298047,
+      "png_frame_offset_px": [
+        -0.537465045244403,
+        -2.5436656431802476
+      ]
+    },
+    "6c": {
+      "u_ticks": [
+        0.0,
+        0.2,
+        0.4,
+        0.6000000000000001,
+        0.8,
+        1.0
+      ],
+      "x_pt": [
+        100.69140614622471,
+        131.39843735140795,
+        162.1054685555924,
+        192.8124999737781,
+        223.51953117196985,
+        254.23046884428322
+      ],
+      "ordinate_ticks": [
+        0.0,
+        0.01,
+        0.02,
+        0.03,
+        0.04,
+        0.05
+      ],
+      "y_pt": [
+        351.7656247186087,
+        327.7382815803035,
+        303.710937439002,
+        279.6874997648306,
+        255.66015662582626,
+        231.6328124872214
+      ],
+      "units": "W/(mm K)",
+      "crop_origin_px": [
+        439,
+        1328
+      ],
+      "px_per_svg_pt": 6.007297455298047,
+      "png_frame_offset_px": [
+        -0.4575522369221403,
+        -2.5490040844417763
+      ]
+    },
+    "6d": {
+      "u_ticks": [
+        0.0,
+        0.2,
+        0.4,
+        0.6000000000000001,
+        0.8,
+        1.0
+      ],
+      "x_pt": [
+        354.9453120772083,
+        385.6523434954939,
+        416.36328094881213,
+        447.0703123657993,
+        477.7773435691847,
+        508.48828123250905
+      ],
+      "ordinate_ticks": [
+        0.0,
+        0.2,
+        0.4,
+        0.6000000000000001,
+        0.8,
+        1.0
+      ],
+      "y_pt": [
+        351.7656247186087,
+        328.88281295351834,
+        305.99999996643646,
+        283.11718720234484,
+        260.2382816823931,
+        237.35546891131
+      ],
+      "units": "fraction",
+      "crop_origin_px": [
+        1940,
+        1328
+      ],
+      "px_per_svg_pt": 6.007297455298047,
+      "png_frame_offset_px": [
+        -0.537465045244403,
+        -2.583819156502841
+      ]
+    }
+  },
+  "paths": {
+    "fig6a_baseline": {
+      "csv_sha256": "67b2103cb2dd75681f9074495a28af5fcd1482ea064236a62b293c736df01235",
+      "transform": "matrix(0.998785,0,0,-0.998785,100.689537,88.557459)",
+      "stroke": "rgb(0%,0%,0%)",
+      "dash": "solid",
+      "width_local": 0.723,
+      "svg_clip_id": "clip1",
+      "svg_clip_path": "M 100.691406 79 L 255 79 L 255 181 L 100.691406 181 Z M 100.691406 79 ",
+      "vertices": 152,
+      "visible": 152,
+      "u_last": 0.9989821098809523,
+      "upper_clip_crossing_u": null,
+      "center": 0.4690121602740392,
+      "last": 0.014983522156818486
+    },
+    "fig6a_na25": {
+      "csv_sha256": "3740142b1791d1a57cb73971bfbfa84a4b07a7cd2538e1d11375059ad06d0900",
+      "transform": "matrix(0.998785,0,0,-0.998785,78.246833,381.046721)",
+      "stroke": "rgb(0%,0%,100%)",
+      "dash": "2.6758,1.1571",
+      "width_local": 0.723,
+      "svg_clip_id": "clip2",
+      "svg_clip_path": "M 100.691406 87 L 255 87 L 255 180 L 100.691406 180 Z M 100.691406 87 ",
+      "vertices": 117,
+      "visible": 117,
+      "u_last": 0.9989820769902993,
+      "upper_clip_crossing_u": null,
+      "center": 0.4732649206444482,
+      "last": 0.015587978249722963
+    },
+    "fig6a_na50": {
+      "csv_sha256": "deec9a8ec68e09d5c1310fa05c69725841b0f86af21a5c957a93adb23288a0b2",
+      "transform": "matrix(0.998785,0,0,-0.998785,78.246833,381.046721)",
+      "stroke": "rgb(0%,50.195312%,0%)",
+      "dash": "2.6758,1.1571",
+      "width_local": 0.723,
+      "svg_clip_id": "clip3",
+      "svg_clip_path": "M 100.691406 100 L 255 100 L 255 180 L 100.691406 180 Z M 100.691406 100 ",
+      "vertices": 112,
+      "visible": 112,
+      "u_last": 0.9989820769902993,
+      "upper_clip_crossing_u": null,
+      "center": 0.40550789814298654,
+      "last": 0.016075719449955016
+    },
+    "fig6b_baseline": {
+      "csv_sha256": "e287a6c7de58e4bcff7d272452a42e1a76bc6751d3022ffcfb68aa10fc79dc1e",
+      "transform": "matrix(0.998785,0,0,-0.998785,354.9453,90.383239)",
+      "stroke": "rgb(0%,0%,0%)",
+      "dash": "solid",
+      "width_local": 0.723,
+      "svg_clip_id": "clip20",
+      "svg_clip_path": "M 354.945312 89 L 509 89 L 509 182.464844 L 354.945312 182.464844 Z M 354.945312 89 ",
+      "vertices": 75,
+      "visible": 75,
+      "u_last": 0.9989821300456876,
+      "upper_clip_crossing_u": null,
+      "center": 976.6501912290701,
+      "last": 900.1008169152014
+    },
+    "fig6b_na25": {
+      "csv_sha256": "dd7751ed73dc47fd485f08ada25ec09d5b366b8627a4eb39dd15cd7b976f78a8",
+      "transform": "matrix(0.998785,0,0,-0.998785,78.246833,381.046721)",
+      "stroke": "rgb(0%,0%,100%)",
+      "dash": "2.6758,1.1571",
+      "width_local": 0.723,
+      "svg_clip_id": "clip21",
+      "svg_clip_path": "M 354.945312 107 L 509 107 L 509 182.464844 L 354.945312 182.464844 Z M 354.945312 107 ",
+      "vertices": 67,
+      "visible": 67,
+      "u_last": 0.9989817098050197,
+      "upper_clip_crossing_u": null,
+      "center": 961.930101713005,
+      "last": 900.0910057743599
+    },
+    "fig6b_na50": {
+      "csv_sha256": "f6813a61e1115ed76666a8eeb4ce8690e960d6527ccffddd2c4e7448ed88492e",
+      "transform": "matrix(0.998785,0,0,-0.998785,78.246833,381.046721)",
+      "stroke": "rgb(0%,50.195312%,0%)",
+      "dash": "2.6758,1.1571",
+      "width_local": 0.723,
+      "svg_clip_id": "clip22",
+      "svg_clip_path": "M 354.945312 115 L 509 115 L 509 182.464844 L 354.945312 182.464844 Z M 354.945312 115 ",
+      "vertices": 84,
+      "visible": 84,
+      "u_last": 0.9989817098050197,
+      "upper_clip_crossing_u": null,
+      "center": 955.8300834393003,
+      "last": 900.0910057743599
+    },
+    "fig6c_baseline": {
+      "csv_sha256": "93b6175d918b4b0bd190afdc02fddcc3965bcaa4bb6ed66e0585caeb03b52c99",
+      "transform": "matrix(0.998785,0,0,-0.998785,100.689537,314.823265)",
+      "stroke": "rgb(0%,0%,0%)",
+      "dash": "solid",
+      "width_local": 0.723,
+      "svg_clip_id": "clip58",
+      "svg_clip_path": "M 100.691406 260 L 255 260 L 255 317 L 100.691406 317 Z M 100.691406 260 ",
+      "vertices": 202,
+      "visible": 202,
+      "u_last": 0.9989821098809523,
+      "upper_clip_crossing_u": null,
+      "center": 0.01537523566444772,
+      "last": 0.03617252538793335
+    },
+    "fig6c_na25": {
+      "csv_sha256": "f70ba352991836bb93900bbed7ade9a7d47e1d463fd98b02e54c3d07d185fbde",
+      "transform": "matrix(0.998785,0,0,-0.998785,78.246833,381.046721)",
+      "stroke": "rgb(0%,0%,100%)",
+      "dash": "2.6758,1.1571",
+      "width_local": 0.723,
+      "svg_clip_id": "clip59",
+      "svg_clip_path": "M 100.691406 253 L 255 253 L 255 302 L 100.691406 302 Z M 100.691406 253 ",
+      "vertices": 178,
+      "visible": 178,
+      "u_last": 0.9989820769902993,
+      "upper_clip_crossing_u": null,
+      "center": 0.021076925106520893,
+      "last": 0.04092149372837016
+    },
+    "fig6c_na50": {
+      "csv_sha256": "26fa05f0efcfdc2479d240919eea6c32a332c3bd99ddcfe74a827c4637b83355",
+      "transform": "matrix(0.998785,0,0,-0.998785,78.246833,381.046721)",
+      "stroke": "rgb(0%,50.195312%,0%)",
+      "dash": "2.6758,1.1571",
+      "width_local": 0.723,
+      "svg_clip_id": "clip60",
+      "svg_clip_path": "M 100.691406 248 L 255 248 L 255 287 L 100.691406 287 Z M 100.691406 248 ",
+      "vertices": 138,
+      "visible": 138,
+      "u_last": 0.9989820769902993,
+      "upper_clip_crossing_u": null,
+      "center": 0.027328143152297566,
+      "last": 0.042891968593008374
+    },
+    "fig6d_baseline": {
+      "csv_sha256": "9575efe41512e2fffb8a84fe8c32994ab41f461d54c712661a30d0d51062708b",
+      "transform": "matrix(0.998785,0,0,-0.998785,354.9453,237.374462)",
+      "stroke": "rgb(0%,0%,0%)",
+      "dash": "solid",
+      "width_local": 0.723,
+      "svg_clip_id": "clip62",
+      "svg_clip_path": "M 354.945312 236 L 509 236 L 509 351.765625 L 354.945312 351.765625 Z M 354.945312 236 ",
+      "vertices": 149,
+      "visible": 149,
+      "u_last": 0.9989821300456876,
+      "upper_clip_crossing_u": null,
+      "center": 0.9998292848695789,
+      "last": 0.027723941849368234
+    },
+    "fig6d_na25": {
+      "csv_sha256": "3fe1bc7c276f1ce05a676dae50d96c66325c45ae18e6979f512b43995305cbfa",
+      "transform": "matrix(0.998785,0,0,-0.998785,78.246833,381.046721)",
+      "stroke": "rgb(0%,0%,100%)",
+      "dash": "2.6758,1.1571",
+      "width_local": 0.723,
+      "svg_clip_id": "clip63",
+      "svg_clip_path": "M 354.945312 257 L 509 257 L 509 347 L 354.945312 347 Z M 354.945312 257 ",
+      "vertices": 105,
+      "visible": 105,
+      "u_last": 0.9989817098050197,
+      "upper_clip_crossing_u": null,
+      "center": 0.8192151560241081,
+      "last": 0.04824329179317165
+    },
+    "fig6d_na50": {
+      "csv_sha256": "36aa627df18d3861909f27e2541c6907222867e9af588a4a1c39e94bee82d21b",
+      "transform": "matrix(0.998785,0,0,-0.998785,78.246833,381.046721)",
+      "stroke": "rgb(0%,50.195312%,0%)",
+      "dash": "2.6758,1.1571",
+      "width_local": 0.723,
+      "svg_clip_id": "clip64",
+      "svg_clip_path": "M 354.945312 276 L 509 276 L 509 346 L 354.945312 346 Z M 354.945312 276 ",
+      "vertices": 96,
+      "visible": 96,
+      "u_last": 0.9989817098050197,
+      "upper_clip_crossing_u": null,
+      "center": 0.6509267561396661,
+      "last": 0.05787148402035782
+    }
+  },
+  "repeated_PIE": {
+    "count": 138,
+    "max_abs_u": 0.0,
+    "max_abs_c": 0.0,
+    "excluded_legend_xy_pt": [
+      [
+        212.5312184965075,
+        83.628976149605
+      ]
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "case": "eq13",
+  "nx": 1000,
+  "initial_dt_s": 10.0,
+  "dtmax_s": 100000.0,
+  "end_time_s": 24537600.0,
+  "final_burnup": 0.036,
+  "checkpoints_s": [
+    0.0,
+    6816000.0,
+    10224000.0,
+    24537600.0
+  ],
+  "porosity": 0,
+  "sodium": 0,
+  "c0": 0.23,
+  "chemical_divisor": 1
+}

@@ -1,0 +1,11 @@
+[
+  "/home/mzw/opt/moose_projects/palm/palm-opt",
+  "-i",
+  "inputs/material_check.i",
+  "c_value=0.3094033471072242",
+  "delta_T=43.39918355518171",
+  "B_value=0.036",
+  "Outputs/file_base=results/review/materials/published_center/probe",
+  "--color",
+  "off"
+]

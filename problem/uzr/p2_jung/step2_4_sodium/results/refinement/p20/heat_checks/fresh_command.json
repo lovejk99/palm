@@ -1,0 +1,13 @@
+[
+  "/home/mzw/opt/moose_projects/palm/palm-opt",
+  "-i",
+  "inputs/heat_check.i",
+  "Mesh/nx=2000",
+  "phase_porosity=0",
+  "fixed_porosity=0.2",
+  "sodium_target=0.05",
+  "AuxVariables/c/initial_condition=0.23",
+  "Outputs/file_base=results/refinement/p20/heat_checks/fresh",
+  "--color",
+  "off"
+]

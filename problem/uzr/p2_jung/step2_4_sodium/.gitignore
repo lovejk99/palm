@@ -1,0 +1,15 @@
+# Keep source coordinates, selected solver outputs, all derived tables and figures.
+!reference/*.csv
+!reference/*.json
+!reference/*.svg
+!reference/*.png
+!reference/*.jpg
+!results/**/*.png
+!results/**/*.pdf
+!results/**/*.csv
+!results/**/*.json
+results/**/sodium_profile_*.csv
+.cache/
+.jitcache/
+__pycache__/
+*.pyc

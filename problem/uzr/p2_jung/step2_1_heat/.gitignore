@@ -1,0 +1,27 @@
+# Source coordinates and reproducible results, as in Part 1.
+.cache/
+.mplconfig/
+.jitcache/
+__pycache__/
+*.pyc
+!reference/*.csv
+!reference/*.json
+!reference/*.svg
+!reference/*.png
+!results/**/*.png
+!results/**/*.pdf
+!results/**/conductivity.csv
+!results/**/final_profile.csv
+!results/**/paper_comparison.csv
+!results/**/visible_comparison.csv
+!results/**/summary.json
+!results/heat_balance.csv
+!results/refinement_comparison.csv
+!results/refinement_profile.csv
+!results/verification.json
+# Preserve the small inputs and raw tables that allow independent reanalysis.
+!results/**/case.json
+!results/**/heat.csv
+!results/**/heat_profile_0001.csv
+!results/**/execution.json
+!results/**/command.json

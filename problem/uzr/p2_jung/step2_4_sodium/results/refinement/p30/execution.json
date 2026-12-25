@@ -1,0 +1,21 @@
+{
+  "elapsed_s": 365.880570146,
+  "history_sha256": "060200511cd5b48f6cc13288007aff1214bec62dac642968610c776d94cd50c5",
+  "final_name": "sodium_profile_0528.csv",
+  "final_sha256": "154829f753e203d2f24b8492af115dc058e2ce9369252e7bd53516e8fb94d730",
+  "completed": true,
+  "input_sha256": {
+    "step2_4.i": "a3a0da5b10e9f291e7fa098db111bb3604c9ac1009a04210290c5942c0ed950a",
+    "inputs/heat_check.i": "369fe50a49e03a30acd2deff2b652e13c51cfb1bff49c13587d5c41142715bd2",
+    "inputs/heat_materials.i": "d8fdeed8bb20582acd63fbd315f32c98a596ed505c5a9ab246116e12a55e0fe6",
+    "inputs/heat_parameters.i": "40d5dbdd8c678c8a5e89009de36e1c338f858ecfa4fdbbd04f79e724403056d3",
+    "inputs/kinetics.i": "1d60a465761f7e485eb06bcd27d2eb6b1cc7a924546b2204d50e9bc18dd9b456",
+    "inputs/parameters.i": "9c73f67dc63a58d3cc046d70599045f993dfb3d76db3f2df818f798047dd6ecc",
+    "results/refinement/p30/case.json": "65c6107ce007a296121081db832158d09eeb0cef940be7ab995dbf18a7ce662f",
+    "results/refinement/p30/initial_conditions.csv": "938e6e441d0fe642112e43e3b728a0ce02667a830ef5292d44e7106a17d571b1",
+    "results/refinement/p30/sodium_command.json": "8819a33c24895fdd79256a8ec0d41e1db98b5c57e5ac9314ca0e0c9d12b08a8e",
+    "results/refinement/p30/heat_checks/fresh_command.json": "4360710ae625947f334e7da0cc6501b02d3253593cbbfab33422c98461ab92f6",
+    "results/refinement/p30/heat_checks/fresh_profile_0001.csv": "84a21356b594794487d3c5a3d47533f1e6fe4c7dae811b8dbaf87188c0df1ed4"
+  },
+  "application_sha256": "40e9f670d92142f986626f7e2aff96576769b4be82295896af564387be3bccf4"
+}

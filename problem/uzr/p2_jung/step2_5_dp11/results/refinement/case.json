@@ -1,0 +1,19 @@
+{
+  "case": "baseline",
+  "mesh": "refinement",
+  "nx": 2000,
+  "initial_dt_s": 5.0,
+  "dtmax_s": 50000.0,
+  "end_time_s": 50383872.0,
+  "final_burnup": 0.077,
+  "checkpoints_s": [
+    0.0,
+    6543360.0,
+    9815040.0,
+    50383872.0
+  ],
+  "c0": 0.23,
+  "phase_porosity": true,
+  "fixed_porosity": null,
+  "sodium": 0.05
+}

@@ -1,0 +1,13 @@
+{
+  "nx": 1000,
+  "end_time_s": 24537600.0,
+  "c0": 0.225,
+  "source_center_T_K": 990.0,
+  "heat_center_T_K": 959.2772366892482,
+  "surface_T_K": 900.0,
+  "phi_min": 0.4,
+  "phi_max": 0.5,
+  "k_center_W_m_K": 33.137012878773646,
+  "partition_max": 5.551115123125783e-17,
+  "equal_potential_max_J_mol": 1.9356012344360352e-11
+}

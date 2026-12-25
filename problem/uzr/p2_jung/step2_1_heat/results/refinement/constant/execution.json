@@ -1,0 +1,12 @@
+{
+  "completed": true,
+  "elapsed_s": 0.411964263,
+  "application_sha256": "40e9f670d92142f986626f7e2aff96576769b4be82295896af564387be3bccf4",
+  "input_sha256": "9f63e621c5f919a73886426f3735635ebdb5688cd75d55ae1c5d24551fabd06e",
+  "files": {
+    "conductivity.csv": "38ba529bf62c899bada7117965d8c43d25393a51ddeed9c4a68ceb457af9284d",
+    "case.json": "c189042bfa5dba51a8de2ebe3e0bc5345a7c6c74a225f12cbce197b5be341795",
+    "heat.csv": "c3bbc098266b32cacacc0c6f83fc45b77eba4fbc4355c3d6cac0ea56111dcb9b",
+    "heat_profile_0001.csv": "1b2ea04c6f5cc674909704eca48e95c412cc3592100338cb5e86b36d8bbb6ad2"
+  }
+}

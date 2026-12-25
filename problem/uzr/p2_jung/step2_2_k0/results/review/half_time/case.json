@@ -1,0 +1,18 @@
+{
+  "case": "half_time",
+  "nx": 1000,
+  "initial_dt_s": 10.0,
+  "dtmax_s": 100000.0,
+  "end_time_s": 12268800.0,
+  "final_burnup": 0.036,
+  "checkpoints_s": [
+    0.0,
+    3408000.0,
+    5112000.0,
+    12268800.0
+  ],
+  "porosity": 0,
+  "sodium": 0,
+  "c0": 0.23,
+  "chemical_divisor": 5
+}

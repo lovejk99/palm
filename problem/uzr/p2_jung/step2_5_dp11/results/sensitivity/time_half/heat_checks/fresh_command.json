@@ -1,0 +1,11 @@
+[
+  "/home/mzw/opt/moose_projects/palm/palm-opt",
+  "-i",
+  "inputs/heat_check.i",
+  "Mesh/nx=1000",
+  "sodium_target=0.05",
+  "AuxVariables/c/initial_condition=0.23",
+  "Outputs/file_base=results/sensitivity/time_half/heat_checks/fresh",
+  "--color",
+  "off"
+]

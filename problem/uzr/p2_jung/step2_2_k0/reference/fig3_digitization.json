@@ -1,0 +1,121 @@
+{
+  "paper": "Jung et al. (2025), Annals of Nuclear Energy 224, 111679",
+  "doi": "10.1016/j.anucene.2025.111679",
+  "pdf_page": 6,
+  "pdf_sha256": "4d80a5fd50d69d013d35c53221c9c50daa8932807c1582dc59b127b356c8b49c",
+  "svg_sha256": "2839c06b5fc69fd5a51c4d68ce9b2ef9e852a5e6125a070a5563b76b7d98514e",
+  "radius_m": 0.00217,
+  "dpi": 432,
+  "renderer": "pdftocairo version 22.02.0",
+  "method": "Cairo SVG page points, y downward. Apply matrix to local pairs, calibrate first and last ticks. Snap u=0 within 1e-6.",
+  "exclusions": "Select by panel, stroke, dash and horizontal span. Omit legend samples. Retain paths through dashes and overlaps. Fig. 5c clip stored separately.",
+  "uncertainty": "SVG quantization about 1/256 point. Half-stroke widths are visual scales only.",
+  "panels": {
+    "3a": {
+      "u_ticks": [
+        0.0,
+        0.2,
+        0.4,
+        0.6000000000000001,
+        0.8,
+        1.0
+      ],
+      "x_pt": [
+        94.97656215840004,
+        124.73437493506626,
+        154.48828147158773,
+        184.24609325424666,
+        213.9999997857742,
+        243.7578125634392
+      ],
+      "ordinate_ticks": [
+        0.0,
+        0.2,
+        0.4,
+        0.6000000000000001,
+        0.8,
+        1.0
+      ],
+      "y_pt": [
+        181.53906294274486,
+        160.37500035555146,
+        139.2070315182255,
+        118.04296914902845,
+        96.8789065588387,
+        75.71484397164528
+      ],
+      "units": "fraction",
+      "crop_origin_px": [
+        433,
+        360
+      ],
+      "px_per_svg_pt": 6.007297455298047,
+      "png_frame_offset_px": [
+        -0.48050444755608623,
+        -2.5432016552537107
+      ]
+    }
+  },
+  "paths": {
+    "fig3a_c": {
+      "csv_sha256": "0b3042bcb4399a83d108599b8b87454c66941822aec7f1fa1135bd74b6bf22e1",
+      "transform": "matrix(0.998785,0,0,-0.998785,94.977486,157.728331)",
+      "stroke": "rgb(0%,0%,0%)",
+      "dash": "solid",
+      "width_local": 0.701,
+      "svg_clip_id": "clip8",
+      "svg_clip_path": "M 94.976562 157 L 245 157 L 245 159 L 94.976562 159 Z M 94.976562 157 ",
+      "vertices": 2,
+      "visible": 2,
+      "u_last": 0.998975817219748,
+      "upper_clip_crossing_u": null,
+      "center": 0.22501937867779473,
+      "last": 0.22501937867779473
+    },
+    "fig3a_eta_alpha": {
+      "csv_sha256": "c10314417c56a47a89636ae6d37a746a9f302bc7fc2a5fb48bcaa44effbbe239",
+      "transform": "matrix(0.998785,0,0,-0.998785,94.977484,181.539371)",
+      "stroke": "rgb(100%,0%,0%)",
+      "dash": "solid",
+      "width_local": 0.701,
+      "svg_clip_id": "clip9",
+      "svg_clip_path": "M 94.976562 117 L 245 117 L 245 183 L 94.976562 183 Z M 94.976562 117 ",
+      "vertices": 66,
+      "visible": 66,
+      "u_last": 0.9989758172034154,
+      "upper_clip_crossing_u": null,
+      "center": 0.0,
+      "last": 0.5998300612090528
+    },
+    "fig3a_eta_beta": {
+      "csv_sha256": "7929b704383edfe8d70dce3a90f2dd89beee535d35f66f4b3b8e246c8390aad6",
+      "transform": "matrix(0.998785,0,0,-0.998785,94.977484,128.619734)",
+      "stroke": "rgb(0%,0%,100%)",
+      "dash": "solid",
+      "width_local": 0.701,
+      "svg_clip_id": "clip10",
+      "svg_clip_path": "M 94.976562 122 L 245 122 L 245 183 L 94.976562 183 Z M 94.976562 122 ",
+      "vertices": 68,
+      "visible": 68,
+      "u_last": 0.9989758172034154,
+      "upper_clip_crossing_u": null,
+      "center": 0.5000553690048838,
+      "last": 1.1461010523248672e-07
+    },
+    "fig3a_phi": {
+      "csv_sha256": "cfbbb5eff9ea0842fb9c16ad6df40653051f6e85b234c52213122ddb2e5a2b1b",
+      "transform": "matrix(0.998785,0,0,-0.998785,94.977484,128.626725)",
+      "stroke": "rgb(100%,64.704895%,0%)",
+      "dash": "solid",
+      "width_local": 0.701,
+      "svg_clip_id": "clip11",
+      "svg_clip_path": "M 94.976562 128 L 245 128 L 245 140 L 94.976562 140 Z M 94.976562 128 ",
+      "vertices": 2,
+      "visible": 2,
+      "u_last": 0.9989758172034154,
+      "upper_clip_crossing_u": null,
+      "center": 0.5000184610723427,
+      "last": 0.4000960040818993
+    }
+  }
+}

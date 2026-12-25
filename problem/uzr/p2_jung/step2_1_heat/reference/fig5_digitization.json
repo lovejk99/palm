@@ -1,0 +1,164 @@
+{
+  "paper": "Jung et al., Annals of Nuclear Energy 224 (2025) 111679",
+  "doi": "10.1016/j.anucene.2025.111679",
+  "pdf_page": 7,
+  "pdf_sha256": "4d80a5fd50d69d013d35c53221c9c50daa8932807c1582dc59b127b356c8b49c",
+  "svg_sha256": "ac705b6a74c85bbc584577e45bccc165403ccc9dce02e1cedb0408faf47e7d6d",
+  "renderer": "pdftocairo version 22.02.0",
+  "coordinates": "Cairo page points, origin upper left, y downward. Original local x,y and matrix retained.",
+  "method": "First/last labeled ticks define both scales. Linear between vertices. u[0] snapped within 1e-6.",
+  "selection": "Long solid black / dashed red centerlines by calibrated panel and color. Short legends excluded.",
+  "exclusions": "No PIE in these panels. Other porosities excluded. Underlying paths resolve overlaps and dash gaps.",
+  "visibility": "Centerline inside the calibrated axes. Crossing interpolated at 0.050 W/(mm K). Hidden vertices retained.",
+  "reading": "SVG coordinates quantized to about 1/256 point. Stroke widths are visual scales, not statistical errors.",
+  "conditions": {
+    "radius_m": 0.00217,
+    "source": "PDF p. 5, Sec. 3 and Eqs. (25),(36)"
+  },
+  "panels": {
+    "b": {
+      "u_ticks": [
+        0.0,
+        0.2,
+        0.4,
+        0.6000000000000001,
+        0.8,
+        1.0
+      ],
+      "x_pt": [
+        354.9453120772083,
+        385.6523434954939,
+        416.36328094881213,
+        447.0703123657993,
+        477.7773435691847,
+        508.48828123250905
+      ],
+      "ordinate_ticks": [
+        900.0,
+        920.0,
+        940.0,
+        960.0,
+        980.0,
+        1000.0
+      ],
+      "y_pt": [
+        182.4648432804665,
+        158.43750014116253,
+        134.4140624679899,
+        110.38671832668834,
+        86.35937518738437,
+        62.33203104907918
+      ],
+      "units": "K",
+      "crop_origin_px": [
+        1940,
+        312
+      ],
+      "px_per_svg_pt": 6.007297455298047,
+      "dpi": 432
+    },
+    "c": {
+      "u_ticks": [
+        0.0,
+        0.2,
+        0.4,
+        0.6000000000000001,
+        0.8,
+        1.0
+      ],
+      "x_pt": [
+        100.69140614622471,
+        131.39843735140795,
+        162.1054685555924,
+        192.8124999737781,
+        223.51953117196985,
+        254.23046884428322
+      ],
+      "ordinate_ticks": [
+        0.0,
+        0.01,
+        0.02,
+        0.03,
+        0.04,
+        0.05
+      ],
+      "y_pt": [
+        351.7656247186087,
+        327.7382815803035,
+        303.710937439002,
+        279.6874997648306,
+        255.66015662582626,
+        231.6328124872214
+      ],
+      "units": "W/(mm K)",
+      "crop_origin_px": [
+        439,
+        1328
+      ],
+      "px_per_svg_pt": 6.007297455298047,
+      "dpi": 432
+    }
+  },
+  "paths": {
+    "fig5b_baseline": {
+      "csv_sha256": "1886b7dff5b8c12e735e520961d9dd84434a9da1a19aa0fd6fe276be69306d96",
+      "transform": "matrix(0.998785,0,0,-0.998785,354.9453,90.383239)",
+      "stroke": "rgb(0%,0%,0%)",
+      "dash": "solid",
+      "width_local": 0.723,
+      "svg_clip_id": "clip16",
+      "svg_clip_path": "M 354.945312 89 L 509 89 L 509 182.464844 L 354.945312 182.464844 Z M 354.945312 89 ",
+      "vertices": 75,
+      "visible": 75,
+      "u_last": 0.9989821300456876,
+      "upper_clip_crossing_u": null,
+      "center": 976.6501912290701,
+      "last": 900.1008169152014
+    },
+    "fig5b_zero_porosity": {
+      "csv_sha256": "19b438d3deb67538b237493540a9e93228e55938a3a509c7224bce364c1cf517",
+      "transform": "matrix(0.998785,0,0,-0.998785,78.246833,381.046721)",
+      "stroke": "rgb(100%,0%,0%)",
+      "dash": "2.6758,1.1571",
+      "width_local": 0.723,
+      "svg_clip_id": "clip17",
+      "svg_clip_path": "M 354.945312 129 L 509 129 L 509 182.464844 L 354.945312 182.464844 Z M 354.945312 129 ",
+      "vertices": 71,
+      "visible": 71,
+      "u_last": 0.9989817098050197,
+      "upper_clip_crossing_u": null,
+      "center": 943.3991835551817,
+      "last": 900.068244518349
+    },
+    "fig5c_baseline": {
+      "csv_sha256": "8419e84d14691721e190003241a4a1ce8461b3a24c734afad91a0409e9bc6b5d",
+      "transform": "matrix(0.998785,0,0,-0.998785,100.689537,314.823265)",
+      "stroke": "rgb(0%,0%,0%)",
+      "dash": "solid",
+      "width_local": 0.723,
+      "svg_clip_id": "clip50",
+      "svg_clip_path": "M 100.691406 260 L 255 260 L 255 317 L 100.691406 317 Z M 100.691406 260 ",
+      "vertices": 202,
+      "visible": 202,
+      "u_last": 0.9989821098809523,
+      "upper_clip_crossing_u": null,
+      "center": 0.01537523566444772,
+      "last": 0.03617252538793335
+    },
+    "fig5c_zero_porosity": {
+      "csv_sha256": "eca6d9b4281135e84267441ffcfca32021d7be0c6d816c5c92cdd56f80a0d998",
+      "transform": "matrix(0.998785,0,0,-0.998785,78.246833,381.046721)",
+      "stroke": "rgb(100%,0%,0%)",
+      "dash": "2.6758,1.1571",
+      "width_local": 0.723,
+      "svg_clip_id": "clip51",
+      "svg_clip_path": "M 100.691406 231.632812 L 255 231.632812 L 255 257 L 100.691406 257 Z M 100.691406 231.632812 ",
+      "vertices": 81,
+      "visible": 68,
+      "u_last": 0.9989820769902993,
+      "upper_clip_crossing_u": 0.9824972763484043,
+      "center": 0.03998828181622566,
+      "last": 0.05123722260748207
+    }
+  }
+}

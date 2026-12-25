@@ -1,0 +1,10 @@
+[
+  "/home/mzw/opt/moose_projects/palm/palm-opt",
+  "-i",
+  "step2_1.i",
+  "Mesh/nx=1000",
+  "conductivity_file=results/zero_porosity/conductivity.csv",
+  "Outputs/file_base=results/zero_porosity/heat",
+  "--color",
+  "off"
+]

@@ -1,0 +1,13 @@
+[
+  "/home/mzw/opt/moose_projects/palm/palm-opt",
+  "-i",
+  "step2_2.i",
+  "Mesh/nx=1000",
+  "initial_file=results/review/eq13/initial_conditions.csv",
+  "Executioner/TimeStepper/dt=10.0",
+  "Executioner/dtmax=100000.0",
+  "Materials/chemical_mobility/expression=h:=phi^3*(6*phi^2-15*phi+10); hab:=0.5*(1+tanh((T-935.15)/2)); M_alpha:=c_alpha_beta*Vm/(R*T)*2e-7*exp(-170000/(R*T)); M_beta:=sD*c_alpha_beta*Vm/(R*T)*5.7e-5*exp(-180000/(R*T)); ((1-h)*((1-hab)*M_alpha+hab*M_beta)+h*M_li_gamma)",
+  "Outputs/file_base=results/review/eq13/dense",
+  "--color",
+  "off"
+]

@@ -1,0 +1,11 @@
+{
+  "case": "constant",
+  "nx": 1000,
+  "radius_m": 0.00217,
+  "surface_K": 900.0,
+  "initial_power_W_m": 24000.0,
+  "burnup": 0.036,
+  "linear_power_W_m": 23136.0,
+  "qdot_W_m3": 1563935850.5698106,
+  "conductivity_source": "constant 25.0 W/(m K)"
+}

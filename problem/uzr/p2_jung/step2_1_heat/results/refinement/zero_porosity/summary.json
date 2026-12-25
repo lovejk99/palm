@@ -1,0 +1,63 @@
+{
+  "case": "zero_porosity",
+  "nx": 2000,
+  "qdot_W_m3": 1563935850.5698106,
+  "k_center_W_m_K": 39.98828181622566,
+  "k_range_W_m_K": [
+    39.98828181622566,
+    51.23722260748207
+  ],
+  "center_K": 943.4068332532066,
+  "surface_K": 900.0,
+  "rise_K": 43.40683325320663,
+  "T_range_K": [
+    900.0,
+    943.4068332532066
+  ],
+  "center_integral_K": 943.4068179815796,
+  "center_trapezoid_10001_K": 943.4068192263929,
+  "center_minus_integral_K": 1.5271627034962876e-05,
+  "max_node_difference_K": 1.5271627034962876e-05,
+  "heat": {
+    "line_power_W_m": 23136.0,
+    "source_W_m": 23135.99999999997,
+    "source_minus_power_W_m": -2.9103830456733704e-11,
+    "outward_W_m": 23130.58314139584,
+    "outward_minus_power_W_m": -5.416858604159643,
+    "reconstructed_outward_W_m": 23130.583141347088,
+    "weak_surface_reaction_W_m": 23135.999999972435,
+    "reaction_minus_power_W_m": -2.756496542133391e-08,
+    "free_node_max_residual_W_m": 1.0864823707379401e-07
+  },
+  "paper": {
+    "fig5b_center_K": 943.3991835551817,
+    "fig5b_last_K": 900.068244518349,
+    "fig5b_vertices": 71,
+    "u_start": 0.0,
+    "u_end": 0.9989817098050197,
+    "coverage": 0.9989817098050197,
+    "center_difference_K": 0.007649698024920326,
+    "rms_K": 0.02430779029679323,
+    "max_abs_K": 0.05582300190906153,
+    "u_max_abs": 0.5694999999999999,
+    "visible": {
+      "u_b": 0.9824972763484042,
+      "coverage": 0.9824972763484042,
+      "integral_drop_K": 42.15151567644541,
+      "fig5b_drop_K": 42.128730240035225,
+      "difference_K": 0.02278543641018871,
+      "rms_K": 0.037008015932888695,
+      "max_abs_K": 0.07097628378667764
+    },
+    "fig5c": {
+      "vertices": 81,
+      "clipped": 13,
+      "u_last": 0.9989820769902993,
+      "unresolved_width_um": 2.208892931050555,
+      "drop_to_last_original_K": 43.333694312633014,
+      "last_knot_shift_effect_to_original_end_K": 4.59578183154008e-06,
+      "model_outer_annulus_drop_K": 0.07311907316472918,
+      "model_drop_above_visible_limit_K": 1.2553023051341865
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "nx": 1000,
+  "end_time_s": 50383872.0,
+  "c0": 0.23,
+  "case": "dry",
+  "mesh": "main",
+  "fresh_porosity": 0.0,
+  "guess_center_T_K": 1000.0,
+  "heat_center_T_K": 971.422182754312,
+  "surface_T_K": 910.0,
+  "phi_min": 0.4,
+  "phi_max": 0.5,
+  "k_center_W_m_K": 33.345854765079714,
+  "partition_max": 5.551115123125783e-17,
+  "equal_potential_max_J_mol": 1.6378164291381837e-11
+}

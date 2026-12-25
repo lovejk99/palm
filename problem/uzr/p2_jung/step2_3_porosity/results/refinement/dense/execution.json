@@ -1,0 +1,21 @@
+{
+  "elapsed_s": 231.652359639,
+  "history_sha256": "5d9bc3dbd73d26a2d5a6c1dfa3351d8f431c111d9e80f9894c6719c172bade99",
+  "final_name": "porous_profile_0525.csv",
+  "final_sha256": "854f4a832cb4df155ad67c65d7cf68eb5bc371e34fc8b77bf40f5aafdee3c038",
+  "completed": true,
+  "input_sha256": {
+    "step2_3.i": "76bea6426e82ed702ce7446f0bb24c909341b4da49e2281bc477e92bebb8d886",
+    "inputs/heat_check.i": "369fe50a49e03a30acd2deff2b652e13c51cfb1bff49c13587d5c41142715bd2",
+    "inputs/heat_materials.i": "aca324672140c777ea91cfb53207a3fdf3b9604b66b3379ecafd7e6aefcc29bb",
+    "inputs/heat_parameters.i": "c3edb1bf4a853c062862c326828490a31b3318cb33d9696ccfe3adef6ad79c96",
+    "inputs/kinetics.i": "1d60a465761f7e485eb06bcd27d2eb6b1cc7a924546b2204d50e9bc18dd9b456",
+    "inputs/parameters.i": "9c73f67dc63a58d3cc046d70599045f993dfb3d76db3f2df818f798047dd6ecc",
+    "results/refinement/dense/case.json": "760e15b5b054eb96751182ceb4adcdc7b96d4f75850d7c882c5b728c61f302d5",
+    "results/refinement/dense/initial_conditions.csv": "1c82227b0abebf4644798de1c67876a7a63add05b58ddbb199f0a9546fe0388f",
+    "results/refinement/dense/porous_command.json": "75877d4a64c3a96645f715b04347a556e885b5066b5896f8bae15482fa4693b3",
+    "results/refinement/dense/heat_checks/fresh_command.json": "e2739c1491df5c2c5dd5348ce5919d8d4739cb58d0f2197322feea447f4556b3",
+    "results/refinement/dense/heat_checks/fresh_profile_0001.csv": "7356e9db48b4c9ac9603df2a1b7f2a05dc502fca7daf07fe15dd0a987e206f5c"
+  },
+  "application_sha256": "40e9f670d92142f986626f7e2aff96576769b4be82295896af564387be3bccf4"
+}
